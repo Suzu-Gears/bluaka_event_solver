@@ -1,0 +1,246 @@
+/*
+ * 見た目の値。部品 (parts.css など) はここの変数だけを読み、色や形をじかに書かない。
+ * 値はゲームの画面写真 14 枚を測って決めたもの (タイトルコールクイズと同じ)。
+ * ゲームにダークの画面は無いので、端末がダークでも明るいまま。
+ *
+ *   - 平行四辺形は 10°。濃淡は付けず単色で塗る (濃淡と三角は背景だけ)
+ *   - 黄 = 先へ進む決め手 (1 画面に 1 つ) / 水色 = 入る・実行・確定 / 淡い水色 = 補助の動作 /
+ *     白 = 選ぶもの・キー・絞り込みや並べ替え / 濃い紺 = 選択中 / 紺 = 見出し
+ *   - 角丸は役割で分ける。押すと何かが起きるボタン (黄・水色・淡い水色) は大きく (--r-btn)、
+ *     絞り込み・並べ替え・一括選択・前後の移動など、見え方や選び方を変えるだけの白いボタンは小さく (--r-plain)
+ *   - 字の太さは 1 つだけ。強調は大きさと色で付ける (縁取るのは、棒に重ねる数字だけ)
+ *   - 下へずらす影は、平行四辺形と、画面の端まで続く帯だけ。角丸の長方形は、四辺とも同じ細い線 (--sh-rim) で囲む
+ *   - 白い面 (.panel・.list-row) は背景に直接置き、灰色の台には載せない。カード・ウィンドウの地は純白
+ *   - ピンクはイベントPt だけの色
+ *   - 平行四辺形は、押せる物・打てる物・見出し・札・バーに使う。見せるだけの数字 (.facts) には使わない
+ *   - 押せるものは 44px 以上、字は 14px 以上 (表の中の注記だけ 12px)
+ */
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* 地と面 */
+    --bg: #dfe5ed;
+    --surface: #ffffff;
+    --surface-3: #e8f3f6;
+    --line: #d4d4d5;
+    /* 表の見出しの下の線 */
+    --line-head: #808b94;
+    /* 入力欄・チェックの輪郭。どの面の上でも 3:1 以上 */
+    --line-strong: #808b94;
+
+    /* 字。白地や薄い灰色の面の上でも 4.5:1 以上 */
+    --ink: #2d4562;
+    --ink-2: #3a3b3b;
+    --muted: #5f676b;
+    --placeholder: #687078;
+
+    --accent-soft: #d7eaf3;
+    --accent-text: #0a659c;
+    /* 達成の札 (.tag-ok) の面と字。明るい黄緑。面を付けない数字だけの達成は --accent-text (.ok) */
+    --ok: #b6ee67;
+    --ok-ink: #2d4562;
+    --warn: #a34300;
+    --warn-soft: #fff3c4;
+    --danger: #cb1a24;
+    --danger-soft: #fde4e3;
+
+    /* アイテムの色。ゲームの画面とアイコンから取り、並び順に付ける。イベントPt に近いピンクは使わない。
+       黄緑は色覚によって黄と近く見えるので最後に置く */
+    --i0: #28a8ff; /* 青輝石 */
+    --i1: #ffc813; /* 生徒の星 */
+    --i2: #02a875; /* AP */
+    --i3: #fb5356; /* 軽装備の敵の HP バー */
+    --i4: #9a45a8; /* 振動・弾力装甲 */
+    --i5: #97dd0e; /* 味方の HP バー */
+    --pt: #ff8fba;
+
+    /* 平行四辺形。inset は tan(傾き) / 2。高さに掛けると、傾けた分のはみ出しを打ち消す余白になる */
+    --skew: -10deg;
+    --skew-inset: 0.0882;
+
+    /* 面の役割 (地と、その上の字) */
+    --go: #f4ea4c;
+    --go-ink: #492214;
+    --do: #77ddff;
+    --do-ink: #2d4562;
+    --pale: #daeef6;
+    --pale-ink: #2d4562;
+    --key: #ffffff;
+    --off: #d7d7d7;
+    --off-ink: #5a5a5a;
+    --sel: #163757;
+    --sel-ink: #ffffff;
+
+    /* ふつうのボタン (.btn) と切り替え (.seg) と数字の入力 (.step) の面。
+       背景の上の値。白い面・ウィンドウの中では parts.css の「置き場所」が縁の付いた値に入れ替える */
+    --plain: #f3f3f3;
+    --plain-ink: #2d4562;
+    --plain-sh: var(--sh-plain);
+    --seg: #e8f3f6;
+    --seg-ink: #2d4562;
+    --step-sh: var(--sh-plain);
+    /* 白い面の上での値 */
+    --on-panel-ink: #255a7e;
+    --on-panel-seg: #dcebf1;
+
+    /* 数字の入力。形は、タイトルコールクイズの問題数と同じ */
+    --value: #4e5b6e;
+    --value-ink: #ffffff;
+    --step: #f4f5f6;
+    --step-ink: #496f8f;
+    --step-plus: #3dcfff;
+    --step-minus: #fe6f00;
+    --step-off: #cdcecf;
+    --step-off-ink: #828282;
+
+    /* 表と目標の、数字を打つ欄 */
+    --cell: #e1eef3;
+    --cell-empty: #eff5f7;
+    --cell-up: #bdeeff;
+    --cell-line: #6b7f90;
+
+    /* 見出し */
+    --head: #304f72;
+    --head-ink: #ffffff;
+    --head-btn: #ffffff;
+    --head-btn-ink: #304f72;
+    --icon: #466399;
+    --icon-off: #a9b4bd;
+
+    /* 棒。数字は棒の中央に、縁取りして重ねる */
+    --trough: #2b3f5f;
+    --fill: #77ddff;
+    --bar-ink: #463351;
+    --bar-halo: #ffffff;
+    --bar-first: #ffffff;
+
+    /* チェックの四角と印 */
+    --check-line: #a5a8a6;
+    --check-rim: #2a62d9;
+    --check-fill: #52ecff;
+
+    /* 帯・白い面・ウィンドウ */
+    --bar-bg: #f9fbfa;
+    --tabbar-bg: #ffffff;
+    --panel: #ffffff;
+    --row: #ffffff;
+    --win: #ffffff;
+    --win-head: #f9fbfa;
+    --win-line: #e1e4e3;
+    --title-line: #ffee22;
+    --veil: rgba(0, 0, 0, 0.54);
+    --field: #ffffff;
+    --help-face: #304f72;
+    --help-ink: #ffffff;
+    --note: #22354e;
+    --note-ink: #ffffff;
+    --note-act: #ffd900;
+    --tag: #707070;
+    --tag-ink: #ffffff;
+    --tag-new: #0077b8;
+
+    --tab-on: #22354e;
+    --tab-on-ink: #ffd900;
+    --tab-ink: #2d4562;
+    --tab-gap: #c3cdd3;
+
+    /* 表。見出しの段・左上の角・行の名前の列・横の線・外の枠 */
+    --th: #e6f7fc;
+    --th-corner: #d9ecf3;
+    --th-row: #e8edf0;
+    --cell-rule: #d1dfe3;
+    --table-edge: #9fb3bf;
+
+    /* 白い面の中の見出しの帯 (ステージの表のアイテム名) */
+    --strip: #e8f6ff;
+    --strip-top: #c5dbe6;
+    --strip-rule: #b9cdd8;
+    --strip-mark: #63dbff;
+
+    /* ボタンの上の吹き出し */
+    --balloon: #fcfcfb;
+
+    /* 角丸 */
+    --r-btn: 8px;
+    --r-key: 6px;
+    --r-plain: 3px;
+    --r-seg: 4px;
+    --r-tag: 3px;
+    --r-head: 3px;
+    --r-panel: 10px;
+    --r-row: 8px;
+    --r-win: 10px;
+    --r-field: 4px;
+
+    /* 影。下へずらすのは平行四辺形と帯だけ */
+    --sh-btn: 0 2px 3px rgba(0, 0, 0, 0.28);
+    --sh-plain: 0 3px 2px rgba(0, 0, 0, 0.16);
+    /* 白い面の上の白いボタン。地に溶けないように縁を付ける */
+    --sh-line: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 3px 2px rgba(0, 0, 0, 0.14);
+    --sh-line-soft: 0 0 0 1px rgba(45, 69, 98, 0.16), 0 3px 2px rgba(0, 0, 0, 0.14);
+    --sh-rim: 0 0 0 1px rgba(45, 69, 98, 0.2);
+    --sh-win: 0 0 10px rgba(0, 0, 0, 0.35);
+    /* 吹き出しの縁。しっぽまで囲むので filter に使う */
+    --rim-balloon: drop-shadow(0 0 1px rgba(45, 69, 98, 0.65));
+    --sh-bar: 0 1.5px 1.5px rgba(4, 42, 70, 0.32);
+
+    --focus: #163757;
+    --focus-in: #163757;
+
+    /* 書体。英数字は Aomaru、漢字とかなは Aomaru JP。JP にも英数字があるので、Aomaru を必ず先に書く */
+    --font: 'Aomaru', 'Aomaru JP', 'Hiragino Maru Gothic ProN', sans-serif;
+
+    /* 大きさ */
+    --topbar-h: 48px;
+    --tabbar-h: 56px;
+    --gutter: 16px;
+    /* まとまりの間・左右の列の間・白い面の中の余白 */
+    --gap: 16px;
+    --gap-col: 16px;
+    --pad-panel: 12px;
+    /* 並んだカードの間 */
+    --gap-list: 8px;
+    --h-lg: 60px;
+    --h-md: 52px;
+    --h-sm: 44px;
+    --h-head: 28px;
+    --h-field: 48px;
+    /* 見せるだけの大きな数字 (.facts) */
+    --fs-num: 30px;
+    --fs-xl: 22px;
+    --fs-lg: 20px;
+    --fs-md: 18px;
+    --fs-sm: 16px;
+    --fs-body: 14px;
+    --fs-note: 12px;
+
+    /* 動き */
+    --t-press: 0.1s ease-out;
+    --t-win: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    --t-bar: 0.18s ease-out;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  @media (max-width: 359px) {
+    :root {
+      --gutter: 12px;
+    }
+  }
+
+  /* パソコンの広い画面。余白を広げ、高さが足りないのでタブは上のバーに入れる (shell.css) */
+  @media (min-width: 1000px) {
+    :root {
+      --gutter: 32px;
+      --gap: 24px;
+      --gap-col: 32px;
+      --pad-panel: 16px 20px;
+      --gap-list: 12px;
+      --tabbar-h: 0px;
+    }
+  }
+}

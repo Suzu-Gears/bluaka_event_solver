@@ -1,0 +1,41 @@
+Aomaru
+Modifications Copyright 2026 Suzu-Gears
+
+Aomaru is a modified version of TeX Gyre Heros Regular 2.004.
+Copyright 2006, 2009 for TeX Gyre extensions by B. Jackowski and J.M. Nowacki
+(on behalf of TeX users groups). TeX Gyre Heros is based on URW Nimbus Sans L.
+
+This work is released under the GUST Font License, version 1.0:
+  https://www.gust.org.pl/projects/e-foundry/licenses/GUST-FONT-LICENSE.txt
+
+That is, this work may be distributed and/or modified under the conditions of
+the LaTeX Project Public License, either version 1.3c of this license or (at
+your option) any later version. The latest version of the license is in
+  https://www.latex-project.org/lppl.txt
+
+This applies to every file in this repository, except the files of Aomaru JP,
+which is a separate font under the Apache License 2.0. Those files are listed in
+LICENSE-AomaruJP.txt.
+
+If you distribute a modified version, please also change the font names and the
+file names, as the GUST Font License asks (this is a request, not a legal
+requirement). The names used here are listed in MANIFEST-Aomaru.txt.
+
+The unmodified original, TeX Gyre Heros 2.004, is available at
+  https://ctan.org/pkg/tex-gyre-heros
+
+Changes from the original (2026-12-24):
+  - narrower width, heavier strokes, rounded corners
+  - straight capitals (A E F H I K L M N T V W X Y Z) and letters with joins
+    (B G Q R a b d g h m n p q r u @) redrawn with strokes of even width
+  - redrawn period, comma, colon, semicolon and slash
+  - new, equal digit widths
+  - spacing adjusted: wider around A V W X Y, new widths for the redrawn
+    punctuation and slash
+  - reduced to 104 characters; no OpenType features other than kerning, which is
+    reduced to those characters and limited so that letters do not touch
+  - new vertical metrics
+  - converted to TrueType outlines, in two weights (Regular and Medium)
+
+The authors of TeX Gyre Heros do not maintain or support Aomaru. There is no
+warranty for this work.

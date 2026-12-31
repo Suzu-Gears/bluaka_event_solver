@@ -1,0 +1,11 @@
+# Cloudflare Pages のキャッシュ設定。
+# 何も書かないファイルは既定の max-age=0, must-revalidate (毎回再検証) のまま。
+# version.json / cache-manifest.json / sw.js は更新判定に使うので既定のままにする。
+
+# ハッシュ付きのバンドルは内容が変わればファイル名も変わるので恒久キャッシュ
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# 書体の漢字の分 (tools/build-fonts.py)。作り直しても字の形は同じなので、長く使い回す
+/fonts/*
+  Cache-Control: public, max-age=2592000

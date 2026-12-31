@@ -1,0 +1,18 @@
+# Node.js / Vite
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+
+# tools/build-fonts.py
+*.pyc
+
+# エディター・Claude Code
+.idea/
+.claude/
+
+# Cloudflare (wrangler pages dev のローカル D1 など)
+.wrangler/
+.dev.vars

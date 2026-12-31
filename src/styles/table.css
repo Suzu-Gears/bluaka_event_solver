@@ -1,0 +1,110 @@
+/* 横にスクロールする表の土台 (ui/ScrollTable.tsx)。中身は stages.css・farm.css・settings.css にある */
+@layer screens {
+  .table-wrap {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    /* iOS の端のバウンスで表ごと引っ張られ、固定列が端から離れて空白が見えるのを止める */
+    overscroll-behavior-x: none;
+    /* Tab で移った先が、左の固定列の後ろに隠れないようにする */
+    scroll-padding-left: var(--fade-left, 0px);
+  }
+
+  /* 続きがある側の端を薄くして、隠れた列があることを示す (固定列があればその内側)。
+     ScrollTable が data-more-* を付ける */
+  .scroll-frame {
+    position: relative;
+  }
+
+  :is(.scroll-frame, .scroll-head)::before,
+  :is(.scroll-frame, .scroll-head)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 22px;
+    /* 見出しの段 (高さ --head-h、ScrollTable が入れる) は、その地の色でぼかす */
+    background:
+      linear-gradient(var(--to), var(--th), transparent) 0 0 / 100% var(--head-h, 0px) no-repeat,
+      linear-gradient(var(--to), var(--panel), transparent) 0 var(--head-h, 0px) / 100% 100% no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  :is(.scroll-frame, .scroll-head)::before {
+    left: var(--fade-left, 0px);
+    --to: to right;
+  }
+
+  :is(.scroll-frame, .scroll-head)::after {
+    right: 0;
+    --to: to left;
+  }
+
+  .scroll-frame[data-more-left]::before,
+  .scroll-frame[data-more-right]::after,
+  .scroll-frame[data-more-left] > .scroll-head::before,
+  .scroll-frame[data-more-right] > .scroll-head::after {
+    opacity: 1;
+  }
+
+  /* 縦に送っても、上のバー (と操作の結果の帯) の下に残る見出し。横の位置は ScrollTable が表に合わせる */
+  .scroll-head {
+    position: sticky;
+    /* --view-top は、キーボードが出ているあいだの見えている範囲の上端 (ScrollTable が入れる) */
+    top: max(var(--topbar-h) + var(--safe-top) + var(--ribbon-h, 0px), var(--view-top, 0px));
+    /* ステージの表のアイテム名の帯 (z-index: 3) より上 */
+    z-index: 4;
+    background: var(--panel);
+  }
+
+  .scroll-head > div {
+    overflow: hidden;
+  }
+
+  .grid {
+    width: 100%;
+    border-spacing: 0;
+    border-collapse: separate;
+  }
+
+  .grid :is(th, td) {
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  /* 固定列は、下をくぐるセルより上に描く */
+  .grid .col-head {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--panel);
+    text-align: left;
+  }
+
+  .th-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  /* アイテム名は 2 行まで折り返し、入りきらない分は「…」にする */
+  .th-item > span:last-child {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .row-chevron {
+    width: 18px;
+    color: var(--icon);
+  }
+}

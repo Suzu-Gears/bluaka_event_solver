@@ -1,0 +1,177 @@
+/* ウィンドウ: 画面の真ん中に出し、題は中央 (黄色の下線)、右上に ×。中身だけがスクロールする */
+@layer shell {
+  .sheet-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px)
+      calc(var(--safe-left) + 16px);
+  }
+
+  /* キーボードが出ているあいだ (位置と高さは Sheet.tsx が入れる) */
+  .sheet-short {
+    bottom: auto;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .sheet-backdrop {
+    /* キーボードに合わせて縮めても、後ろの画面は全部覆う */
+    position: fixed;
+    inset: 0;
+    background: var(--veil);
+    animation: fade-in 0.15s ease-out;
+  }
+
+  /* 上に別のウィンドウを重ねたら、後ろを暗くするのはいちばん上の幕だけにする (重なるほど暗くならないように) */
+  .sheet-layer[inert] > .sheet-backdrop {
+    background: transparent;
+    transition: background 0.15s ease-out;
+  }
+
+  .sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: var(--r-win);
+    background: var(--win);
+    box-shadow: var(--sh-win);
+    animation: window-in var(--t-win);
+  }
+
+  /* 開いたときにウィンドウそのものへフォーカスするので、その枠は出さない */
+  .sheet:focus {
+    outline: none;
+  }
+
+  .sheet-tall {
+    height: 100%;
+  }
+
+  .sheet-head {
+    position: relative;
+    display: flex;
+    flex: none;
+    justify-content: center;
+    height: 44px;
+    padding-inline: 44px;
+    border-bottom: 1px solid var(--win-line);
+    background: var(--win-head);
+  }
+
+  .sheet-title {
+    height: 44px;
+    padding: 0 3px;
+    overflow: hidden;
+    border-bottom: 4px solid var(--title-line);
+    color: var(--ink);
+    font-size: var(--fs-lg);
+    line-height: 40px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 359px) {
+    .sheet-title {
+      font-size: 17px;
+    }
+  }
+
+  .sheet-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--ink);
+  }
+
+  /* 操作の結果の帯は見出しの下に入る。隠さずに場所を取り、長い文も全部見せる */
+  .sheet-note {
+    flex: none;
+  }
+
+  .sheet-note[hidden] {
+    display: none;
+  }
+
+  .sheet-note .toast {
+    position: static;
+    height: auto;
+    min-height: 44px;
+    padding-inline: 12px 0;
+    box-shadow: none;
+  }
+
+  .sheet-note .toast-msg {
+    display: block;
+    padding-block: 4px;
+  }
+
+  /* 帯の分だけ上へ伸ばし、中身の位置を動かさない (下に同じ高さの空きを足す。余裕が無ければ空きから縮む) */
+  .sheet-layer:has(.sheet-note:not([hidden]) > .toast)::after {
+    content: '';
+    flex: 0 100000 44px;
+  }
+
+  .sheet-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* 中身はスクロールで見せるので縮めない (縮むと行が重なる) */
+  .sheet-body > * {
+    flex-shrink: 0;
+  }
+
+  .sheet-foot {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 12px 12px;
+  }
+
+  .sheet-foot > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* 狭い画面でも、決め手のボタンの字を 2 行にしない (「入れ替え/る」) */
+  .sheet-foot > .btn-primary {
+    min-width: fit-content;
+  }
+
+  .sheet-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  @keyframes window-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

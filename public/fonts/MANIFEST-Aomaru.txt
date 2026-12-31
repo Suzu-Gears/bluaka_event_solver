@@ -1,0 +1,31 @@
+Font: Aomaru
+Version: 0.100
+Author of the modifications: Suzu-Gears
+Based on: TeX Gyre Heros Regular 2.004 (see LICENSE)
+License: GUST Font License 1.0 (LaTeX Project Public License 1.3c or later)
+
+Font names to be changed in modified versions:
+  Aomaru
+  Aomaru Regular (Aomaru-Regular)
+  Aomaru Medium (Aomaru-Medium)
+
+File names to be changed in modified versions:
+  fonts/Aomaru-Regular.ttf
+  fonts/Aomaru-Regular.woff2
+  fonts/Aomaru-Medium.ttf
+  fonts/Aomaru-Medium.woff2
+  aomaru.css
+  MANIFEST-Aomaru.txt
+
+Files whose names need not be changed:
+  regular.css
+  medium.css
+  tools/build.py
+  tools/requirements.txt
+  docs/sample.png
+  package.json
+  README.md
+  LICENSE
+
+Not part of this font:
+  Aomaru JP, a separate font in the same repository (see LICENSE-AomaruJP.txt)

@@ -1,0 +1,648 @@
+/* ステージの画面 (アイテム・ボーナス編成・ステージの表) と、編成・アイテムのウィンドウ */
+@layer screens {
+  /* ── ステージ ── 狭い画面では縦に、PC では 2 列に並べる。並ぶ順は StagesScreen が決める */
+  .stages-layout,
+  .stages-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
+  }
+
+  /* 「アイテムを追加」の、追加したものの一覧 */
+  .item-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: var(--fs-sm);
+  }
+
+  .item-names > li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  /* 使うステージ。番号と AP を並べ、選んだものは濃い紺 */
+  .stage-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px 2px;
+  }
+
+  .stage-pick {
+    --h: 46px;
+    --face: var(--key);
+    --r: var(--r-tag);
+    --sh: inset 0 0 0 1px var(--line-strong);
+
+    display: grid;
+    place-content: center;
+    min-height: var(--h);
+    color: var(--seg-ink);
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .stage-pick.on {
+    --face: var(--sel);
+    --sh: none;
+
+    color: var(--sel-ink);
+  }
+
+  .stage-pick input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .stage-pick:has(input:focus-visible)::before {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .stage-pick-name {
+    font-size: var(--fs-md);
+    line-height: 1.1;
+  }
+
+  .stage-pick small {
+    font-size: var(--fs-note);
+    line-height: 1.2;
+  }
+
+  @media (min-width: 1000px) {
+    /* ステージの表とボーナス編成を並べる。ステージが多くて列が 88px より細くなるときは、
+       折り返して表に横幅を全部使う。少ないときは、欄を伸ばしすぎない (--n は画面側で渡す) */
+    .stages-layout {
+      flex-flow: row wrap;
+      gap: var(--gap) var(--gap-col);
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .stages-col {
+      flex: 1 1 352px;
+      /* 表の残りを全部使える幅。左右の端を、ほかのタブとそろえるため */
+      max-width: 640px;
+    }
+
+    .stages-col.table {
+      flex-basis: calc(144px + var(--n) * 88px);
+      max-width: max(520px, 144px + var(--n) * 120px);
+    }
+
+    .stage-grid {
+      /* 列が細いときは、欄の幅を優先して 5px まで詰める */
+      --gap-x: clamp(5px, (100cqw - 104px) / var(--n) - 72px, 10px);
+      --gap-y: 12px;
+    }
+  }
+
+  /* ── ステージの表 ── 列 = ステージ、行 = アイテム (名前・基礎・ボーナス)。
+     欄と欄のあいだは 5px。縦のすき間は 8px で、押せる範囲は半分ずつ広げて 44px にする */
+  .stage-panel {
+    padding: 4px 8px 4px 10px;
+  }
+
+  @media (min-width: 1000px) {
+    .stage-panel {
+      padding: 12px 20px 16px;
+    }
+  }
+
+  .stage-panel > .help {
+    padding: 8px 4px 8px 2px;
+  }
+
+  .stage-grid {
+    --head-w: 58px;
+    /* 「+47→173」のように字数が多い欄 (--long、画面側で渡す) があれば、はみ出さないよう列を広げる。
+       --fit は広げずに入る字数 */
+    --fit: 4;
+    --col-w: calc(66px + max(0, var(--long, 0) - var(--fit)) * 8px);
+
+    min-width: calc(var(--head-w) + var(--n) * var(--col-w));
+    table-layout: fixed;
+  }
+
+  .stage-grid .col-head {
+    width: var(--head-w);
+  }
+
+  .stage-grid .row-label {
+    color: var(--muted);
+    font-size: var(--fs-body);
+    white-space: nowrap;
+  }
+
+  /* 番号の帯。上のバーの下に残っているとき、下をくぐる行が線で切れて見えないよう、下端をぼかす */
+  .scroll-frame:has(.stage-grid) > .scroll-head {
+    background: linear-gradient(to top, transparent, var(--panel) 8px);
+  }
+
+  .scroll-head .stage-grid th {
+    padding-block: 6px 8px;
+  }
+
+  .scroll-head .stage-grid .col-head {
+    background: linear-gradient(to top, transparent, var(--panel) 8px);
+  }
+
+  /* 読み上げ用の番号。字を切り取る箱がスクロールの箱の外へ出ないよう、relative にする */
+  .stage-nos > th {
+    position: relative;
+    height: 0;
+    line-height: 0;
+  }
+
+  .stage-nos > .col-head {
+    position: sticky;
+  }
+
+  .stage-no {
+    display: block;
+    color: var(--ink);
+    font-size: var(--fs-xl);
+    line-height: 1.15;
+  }
+
+  .stage-ap {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-body);
+    line-height: 1.15;
+  }
+
+  /* アイテム名の行。淡い水色の帯にして、左端に棒を立てる (ゲームのプリセットの見出しと同じ) */
+  .stage-grid .item-head {
+    position: relative;
+    /* 端のぼかし (table.css) で帯が切れて見えないよう、その上に描く */
+    z-index: 3;
+    border-top: 1px solid var(--strip-top);
+    border-bottom: 1px dashed var(--strip-rule);
+    background: var(--strip);
+    text-align: left;
+  }
+
+  .item-open::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 8px 0;
+    width: 4px;
+    background: var(--strip-mark);
+  }
+
+  .stage-grid .base-row > * {
+    padding-top: 7px;
+  }
+
+  /* 表を横へ送っても左に残す。端のぼかし (table.css) より上に描く */
+  .item-open {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    /* 右端は、続きがあるときのぼかしを空ける */
+    max-width: calc(100cqw - 24px);
+    padding: 7px 0 7px 12px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  /* 帯の外へ少し広げて、押せる範囲を 44px にする */
+  .item-open::after {
+    content: '';
+    position: absolute;
+    inset: -4px -8px -4px 0;
+  }
+
+  .item-open > span:not(.dot) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .item-open > svg {
+    flex: none;
+    margin-left: 2px;
+    color: var(--icon);
+  }
+
+  .item-open > .dot-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .item-open:focus-visible {
+    outline-offset: -1px;
+  }
+
+  .scroll-frame:has(.stage-grid) {
+    container-type: inline-size;
+  }
+
+  /* 欄。傾きのはみ出しも幅の中に収める */
+  :is(.stage-grid, .legend) .cell {
+    width: calc(100% - var(--gap-x, 5px));
+    margin: 0 auto;
+  }
+
+  .stage-grid .base-row .cell {
+    --gap-b: 4px;
+  }
+
+  .stage-grid .bonus-row .cell {
+    --gap-t: 4px;
+
+    margin-bottom: var(--gap-y, 8px);
+  }
+
+  .stage-grid .base-row:last-child .cell {
+    margin-bottom: 4px;
+  }
+
+  /* 行の名前を、欄の面の高さの中央にそろえる */
+  .base-row > .row-label {
+    padding-bottom: 4px;
+  }
+
+  .base-row:last-child > .row-label {
+    padding-bottom: 8px;
+  }
+
+  .bonus-row > .row-label {
+    padding: 4px 0 var(--gap-y, 8px);
+  }
+
+  /* ボーナスの増加分: 「+」と数字を並べて中央に。まだ上がるときは右に「→◯」。
+     ふだんはクリアで入るので、枠を付けず薄い面にする。
+     入力欄は数字の桁数ぶん (--len、画面側で渡す) の幅だけにする */
+  .cell-add {
+    --face: var(--cell-empty);
+    --edge: transparent;
+
+    font-size: 15px;
+  }
+
+  /* 編成でクリアすると、まだ上がる欄 */
+  .cell.cell-add.up {
+    --face: var(--cell-up);
+  }
+
+  .cell.cell-add:focus-within {
+    --face: var(--value);
+  }
+
+  .cell-add::before {
+    content: '+';
+  }
+
+  .cell-add .num-input {
+    flex: none;
+    width: calc(var(--len) * 1ch + 1px);
+    /* iOS が拡大しないよう 16px のまま */
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .cell-add .num-input::placeholder {
+    color: inherit;
+  }
+
+  .cell-add:has(.num-input:disabled) {
+    --face: transparent;
+
+    cursor: default;
+  }
+
+  .cell-add:has(.num-input:disabled)::before {
+    content: none;
+  }
+
+  .cell-add .num-input:disabled {
+    visibility: hidden;
+  }
+
+  .cell-next {
+    flex: none;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* 字数の多い欄は「→◯」を小さくする。左の数字と下端がそろうよう下げる */
+  .cell-add[data-long] .cell-next {
+    position: relative;
+    top: 1px;
+    font-size: 13px;
+    letter-spacing: -0.05em;
+  }
+
+  /* 編成ごとのクリアの行。下の注記の有無で高さが変わらないよう、高さを取っておく */
+  .clear-row > * {
+    height: 73px;
+  }
+
+  .stage-grid .clear-row > :is(td, th) {
+    vertical-align: top;
+  }
+
+  /* 編成の行をまたぐ「最大」は、ボタンの並びの中央に置く (下の注記の分を除く) */
+  .stage-grid .clear-row > td.maxed {
+    padding-bottom: 29px;
+    vertical-align: middle;
+  }
+
+  .stage-grid .clear-head {
+    color: var(--ink);
+    font-size: var(--fs-body);
+    line-height: 1.2;
+  }
+
+  /* 編成名を、右のボタンの高さの中央にそろえる */
+  .clear-head > span {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    /* 上下は、長い名前が隣の行とつながって見えないように */
+    padding: 3px 2px 3px 0;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .clear-btn.btn {
+    position: relative;
+    width: calc(100% - var(--gap-x, 5px));
+    padding: 0;
+    font-size: 15px;
+  }
+
+  .clear-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0 -2px -21px;
+  }
+
+  .clear-none {
+    display: inline-grid;
+    place-items: center;
+    height: 44px;
+    color: var(--muted);
+  }
+
+  /* クリアのボタンの下の注記 (最大になるアイテムの丸と「最大」) */
+  .clear-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 16px;
+    margin-top: 5px;
+    color: var(--accent-text);
+    font-size: var(--fs-body);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* 丸は 10px。3 つ目からは重ねて、全体を 31px までに収める */
+  .note-dots {
+    --step: min(13px, 21px / max(1, var(--n) - 1));
+
+    display: flex;
+    font-size: 10px;
+  }
+
+  .note-dots > i {
+    display: grid;
+    width: var(--step);
+  }
+
+  .note-dots > i:last-child {
+    width: 10px;
+  }
+
+  .note-dots .dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .max-badge {
+    padding-inline: 7px;
+  }
+
+  /* 「?」の凡例。左に表と同じ見た目の印、右に意味 */
+  .legend > div {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    line-height: 1.4;
+  }
+
+  .legend dt {
+    text-align: center;
+  }
+
+  .legend .cell {
+    cursor: default;
+  }
+
+  .legend .clear-note {
+    margin-top: 0;
+  }
+
+  @keyframes flash {
+    from {
+      background-color: color-mix(in srgb, var(--ok) 75%, transparent);
+    }
+  }
+
+  .flash {
+    animation: flash 0.9s ease-out;
+  }
+
+  /* 幅に余裕のある画面では、編成名が 1 行で入るよう左の列を広げる。
+     ステージが多いときは列を見せる方を優先して縮める */
+  @media (min-width: 600px) {
+    .stage-grid {
+      --head-w: clamp(58px, 100cqw - var(--n) * var(--col-w), 104px);
+    }
+  }
+
+  /* ── ボーナス編成の表 ── 値は見せるだけ。行全体を押すと編成のウィンドウが開く */
+  .formation-panel {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .formation-panel > .help {
+    padding: 12px;
+  }
+
+  .formation-grid thead th {
+    padding: 10px 1px 8px;
+    background: var(--th);
+    color: var(--ink);
+    font-size: var(--fs-body);
+  }
+
+  .formation-grid .item-col {
+    width: 56px;
+    min-width: 56px;
+  }
+
+  .formation-grid .item-col .th-item {
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .formation-grid .item-col .th-item > span:last-child {
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .formation-grid .th-item > .keep {
+    word-break: keep-all;
+  }
+
+  .formation-grid thead .dot {
+    width: 16px;
+    height: 16px;
+  }
+
+  .formation-grid thead .dot-icon {
+    width: 18px;
+    height: 18px;
+    margin: -1px 0;
+  }
+
+  .formation-grid thead .item-col {
+    vertical-align: top;
+  }
+
+  .formation-grid .col-head {
+    width: 86px;
+    min-width: 86px;
+    padding-inline: 10px 4px;
+    background: var(--th-row);
+  }
+
+  .formation-grid thead .col-head {
+    background: var(--th-corner);
+  }
+
+  .formation-row {
+    cursor: pointer;
+  }
+
+  .formation-row > * {
+    height: 48px;
+    border-top: 1px solid var(--cell-rule);
+  }
+
+  @media (hover: hover) {
+    .formation-row:hover > * {
+      background: var(--surface-3);
+    }
+  }
+
+  .formation-row:active > * {
+    background: var(--surface-3);
+  }
+
+  .formation-name {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    /* 3 行の名前が区切り線に付かないようにする */
+    padding-block: 5px;
+    font-size: var(--fs-body);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-align: left;
+    word-break: keep-all;
+  }
+
+  .formation-name:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .formation-grid .pct {
+    font-size: var(--fs-md);
+  }
+
+  .formation-grid .pct.zero {
+    color: var(--muted);
+  }
+
+  /* その列でいちばん高い値 */
+  .formation-grid .pct.top {
+    color: var(--accent-text);
+    font-size: var(--fs-lg);
+  }
+
+  .formation-row > .row-chevron {
+    width: 20px;
+    padding-right: 4px;
+  }
+
+  /* 貼り付けの確認の表も、同じ見出しを使う。白い面の中に置くので、枠で囲む */
+  .scroll-frame:has(> .table-wrap > .paste-grid) {
+    overflow: hidden;
+    border: 1px solid var(--table-edge);
+    border-radius: var(--r-row);
+  }
+
+  @media (max-width: 359px) {
+    .formation-grid .col-head {
+      width: 78px;
+      min-width: 78px;
+      padding-left: 8px;
+    }
+
+    .formation-grid .item-col {
+      width: 49px;
+      min-width: 49px;
+    }
+
+    .formation-grid thead .item-col {
+      padding-inline: 0;
+      font-size: var(--fs-note);
+    }
+  }
+
+  /* ── 編成 ── */
+  .bonus-list {
+    display: grid;
+    gap: 14px;
+  }
+
+  .bonus-edit {
+    display: grid;
+    gap: 6px;
+  }
+
+  .bonus-edit-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .bonus-edit-name .sub {
+    flex: none;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--fs-body);
+  }
+}

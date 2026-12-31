@@ -1,0 +1,22 @@
+/*
+ * 見た目の入口。layer の順はここだけで決める (後のものほど強い)。
+ * 色や寸法は styles/tokens.css にまとめる。
+ */
+@layer tokens, base, parts, shell, screens;
+
+@import './styles/fonts.css';
+/* 英数字の書体。収録していない字は、後ろに並べた書体で出る */
+@import 'aomaru/medium.css';
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/parts.css';
+@import './styles/shell.css';
+@import './styles/window.css';
+@import './styles/table.css';
+/* 画面ごと */
+@import './styles/stages.css';
+@import './styles/target.css';
+@import './styles/farm.css';
+/* ウィンドウごと */
+@import './styles/sheets.css';
+@import './styles/settings.css';

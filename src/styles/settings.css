@@ -1,0 +1,190 @@
+/* 設定・計算の結果・貼り付けのウィンドウ */
+@layer screens {
+  /* ── 設定 ── */
+  .list-row :is(span.title, span.sub) {
+    display: block;
+  }
+
+  .setting-row .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 語の途中で折らない。長い題は、折ってよい所に <wbr> を入れておく */
+  .setting-row h3,
+  .setting-row .sub > span {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+
+  .setting-row h3 {
+    text-wrap: balance;
+  }
+
+  .setting-row .sub {
+    line-height: 1.4;
+  }
+
+  .list-row.bad .sub,
+  .list-row.bad > :is(svg:first-child, .badge-host),
+  .setting-row.bad .title {
+    color: var(--danger);
+  }
+
+  /* 欄やボタンを、題の下に置く */
+  .setting-row.stacked {
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 10px 12px;
+  }
+
+  .setting-steps {
+    display: grid;
+    gap: 4px;
+    padding-left: 1.5em;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    list-style: decimal;
+  }
+
+  .key-panel {
+    display: grid;
+    gap: 10px;
+  }
+
+  /* 表示の切り替え (目の絵) は、欄の中の右端に置く */
+  .key-line {
+    position: relative;
+  }
+
+  .key-show {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+  }
+
+  /* 幅の狭い画面 (SE など) */
+  @media (max-width: 359px) {
+    .setting-row .title {
+      font-size: 15px;
+    }
+  }
+
+  .key-box,
+  input.key-box {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 6px;
+    border: none;
+    border-radius: var(--r-field);
+    background: var(--field);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--ink);
+    font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+    font-size: var(--fs-sm);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* 字が中央からずれないよう、目の絵の分を左右とも空ける。狭い画面では入りきらないので右だけ */
+  .key-line .key-box {
+    padding-inline: 44px;
+  }
+
+  @media (max-width: 359px) {
+    .key-line .key-box {
+      padding-inline: 4px 40px;
+    }
+  }
+
+  input.key-box[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+
+  .field-error {
+    color: var(--danger);
+  }
+
+  /* 保存するパスワードの名前。display:none だとブラウザが無視するので、見えない大きさで置く (クイズと同じ) */
+  .credential-username {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ── 計算の結果 (ResultSheet) ── */
+  .row .s {
+    min-width: 5.4em;
+    color: var(--muted);
+    font-size: var(--fs-body);
+    text-align: right;
+  }
+
+  /* 計算結果の所持数。名前と数が 1 行に入らないときだけ、数をまとめて下の段の右へ送る (名前が縦に折れないように) */
+  .row-final {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .row-final > .name {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+
+  .row-final > .nums {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0 8px;
+    margin-left: auto;
+  }
+
+  .row-final .v {
+    min-width: calc(var(--held) * 1ch);
+    text-align: right;
+  }
+
+  .row-final .s {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .row-final .s > :first-child {
+    min-width: 0.5em;
+  }
+
+  .row-final .goal {
+    min-width: calc(var(--goal) * 1ch);
+  }
+
+  .row-final .over {
+    min-width: calc(var(--over) * 1ch);
+  }
+
+  /* ── 貼り付けの確認の表 ── */
+  .paste-grid tbody > tr > * {
+    height: 34px;
+    border-bottom: 1px solid var(--cell-rule);
+  }
+
+  .paste-grid tbody > tr:last-child > * {
+    border-bottom: none;
+  }
+
+  .paste-grid .col-head {
+    width: 72px;
+    min-width: 72px;
+  }
+
+  .paste-grid tbody .col-head {
+    font-size: var(--fs-md);
+  }
+}

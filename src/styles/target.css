@@ -1,0 +1,312 @@
+/* 目標の画面と、目標・交換所のウィンドウ */
+@layer screens {
+  /* ── 目標 ── 1 アイテム 1 行のカード: 名前と残り / 棒 / 現在と目標 */
+  .target-row {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-radius: var(--r-panel);
+    background: var(--row);
+    box-shadow: var(--sh-rim);
+  }
+
+  .target-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    font-size: var(--fs-md);
+  }
+
+  .target-name {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .target-left {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--muted);
+    font-size: var(--fs-body);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .target-left b {
+    color: var(--ink);
+    font-size: var(--fs-lg);
+  }
+
+  /* 現在 [数字の欄] | 目標 [数字の欄か、交換所の合計] | 交換所。どの行も同じ位置に置く */
+  .target-edit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 74px;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .target-edit .k {
+    flex: none;
+    color: inherit;
+    font-size: var(--fs-body);
+  }
+
+  .target-cell {
+    --h: 44px;
+    --r: var(--r-seg);
+    /* 目標が未設定でも、打てる欄だと分かるようにする */
+    --face: var(--cell);
+
+    width: 100%;
+    margin: 0;
+    padding-inline: 12px 8px;
+  }
+
+  .target-cell .num-input {
+    color: inherit;
+    font-size: var(--fs-md);
+  }
+
+  /* 目標の欄 (明るい面) と見分けられるよう、現在の欄は濃い面にする */
+  .target-held {
+    --face: var(--value);
+    --edge: transparent;
+
+    color: var(--value-ink);
+  }
+
+  .target-cell:focus-within {
+    --face: var(--sel);
+
+    color: var(--sel-ink);
+  }
+
+  /* 交換所の合計で決まる目標。打てる欄と、見出しも数字も同じ位置に置く */
+  .target-sum {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 44px;
+    padding-inline: 12px 8px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .target-sum .k {
+    color: var(--muted);
+  }
+
+  .target-sum .v {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-md);
+    text-align: center;
+  }
+
+  /* 見た目は 28px、押せる範囲は上下と右に広げて 44px */
+  .target-shop.btn {
+    --h: 28px;
+    --r: var(--r-key);
+
+    justify-self: end;
+    margin-right: 4px;
+    padding: 0 10px;
+    font-size: var(--fs-body);
+    white-space: nowrap;
+  }
+
+  .target-shop::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  /* 7 桁からは、字を 16px にして余白を詰める (16px より小さいと iOS が拡大する) */
+  .target-edit [data-long] {
+    padding-inline: 10px 4px;
+  }
+
+  .target-edit [data-long] :is(.num-input, .v) {
+    font-size: var(--fs-sm);
+  }
+
+  /* 幅の狭い画面 (SE など) でも 7 桁が切れないようにする */
+  @media (max-width: 359px) {
+    .target-edit {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) 62px;
+    }
+
+    .target-shop.btn {
+      margin-right: 0;
+    }
+
+    .target-cell,
+    .target-sum {
+      padding-inline: 8px 4px;
+    }
+
+    .target-edit :is(.num-input, .v) {
+      font-size: var(--fs-sm);
+    }
+
+    .target-edit [data-long] {
+      padding-inline: 7px 5px;
+    }
+
+    .target-edit [data-long] .k {
+      font-size: var(--fs-note);
+    }
+
+    .target-edit [data-long] :is(.num-input, .v) {
+      letter-spacing: -0.05em;
+    }
+  }
+
+  .target-note {
+    display: flex;
+    align-items: baseline;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 1000px) {
+    .target-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px var(--gap-col);
+    }
+
+    .target-row {
+      gap: 12px;
+      padding: 14px 20px 18px;
+    }
+  }
+
+  /* 目標のウィンドウ */
+  .shop-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .shop-tools .btn {
+    white-space: nowrap;
+  }
+
+  .shop-total {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .shop-total b {
+    color: var(--ink);
+    font-size: 17px;
+  }
+
+  .target-sheet-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    vertical-align: top;
+  }
+
+  @media (max-width: 359px) {
+    .target-sheet-title {
+      gap: 4px;
+    }
+  }
+
+  .target-sheet-title > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shop-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 0 12px;
+    padding: 4px 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .shop-row:last-child {
+    border-bottom: none;
+  }
+
+  .shop-row > .check {
+    grid-row: 1 / span 2;
+  }
+
+  /* 行の上の余白まで押せるようにして 44px */
+  .shop-name {
+    position: relative;
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+
+  .shop-name::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0 0;
+  }
+
+  .shop-name svg {
+    color: var(--icon);
+  }
+
+  .shop-row.off .shop-name {
+    color: var(--muted);
+  }
+
+  /* 絵の右端を、下の小計の右端とそろえる */
+  .shop-delete {
+    margin-right: -11px;
+  }
+
+  /* 桁が多くて 1 行に入らないときだけ、小計が下の段の右へ移る */
+  .shop-calc {
+    display: flex;
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 単価の桁数が違っても、交換数の欄を縦にそろえる */
+  .shop-calc > span:first-child {
+    min-width: 54px;
+    text-align: right;
+  }
+
+  .shop-calc .cell {
+    --h: var(--h-sm);
+
+    flex: none;
+    width: 70px;
+    margin: 0;
+  }
+
+  .shop-sub {
+    margin-left: auto;
+    color: var(--ink);
+    font-size: 17px;
+  }
+}

@@ -1,0 +1,321 @@
+/* 骨組み: 上のバー・下のタブ・画面の余白・操作の結果の帯 */
+@layer shell {
+  html {
+    /* 引っ張りすぎのバウンスを抑える (body に付けると iOS PWA で sticky が壊れる) */
+    overscroll-behavior-y: none;
+  }
+
+  html.sheet-open {
+    overflow: hidden;
+  }
+
+  /* Windows のスクロールバーは幅を取る。画面の長さで出たり消えたりすると、タブを切り替えたときや
+     ウィンドウを開いたときに中身が横へずれるので、いつも場所を取っておく */
+  @media (min-width: 1000px) {
+    html {
+      overflow-y: scroll;
+    }
+
+    html.sheet-open {
+      scrollbar-gutter: stable;
+    }
+
+    /* 取っておいた場所には幕 (--veil) がかからず body の色が出るので、同じ暗さにする */
+    html.sheet-open body {
+      background: color-mix(in srgb, #000 54%, var(--bg));
+    }
+  }
+
+  .app {
+    min-height: 100dvh;
+    /* --ribbon-h: 操作の結果の帯が出ている間だけ Toast.tsx が入れる (帯の下に中身が隠れないように) */
+    padding-top: calc(var(--topbar-h) + var(--safe-top) + var(--ribbon-h, 0px));
+    padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+  }
+
+  .topbar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    height: calc(var(--topbar-h) + var(--safe-top));
+    padding: var(--safe-top) calc(var(--safe-right) + 4px) 0 calc(var(--safe-left) + 8px);
+    background: var(--bar-bg);
+    box-shadow: var(--sh-bar);
+  }
+
+  .event-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border-radius: 6px;
+    text-align: left;
+  }
+
+  .topbar h1 {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .event-switch:active {
+    opacity: 0.7;
+  }
+
+  .event-switch:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .event-name {
+    overflow: hidden;
+    color: var(--ink);
+    font-size: var(--fs-lg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sync-btn[data-phase='syncing'] svg {
+    animation: pulse 1.1s ease-in-out infinite;
+  }
+
+  .sync-btn[data-phase='idle'] svg {
+    color: var(--accent-text);
+  }
+
+  .sync-btn:is([data-phase='error'], [data-phase='unauthorized']) svg {
+    color: var(--danger);
+  }
+
+  .sync-btn[data-phase='offline'] svg {
+    color: var(--muted);
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* 下のタブ。ブルアカではイベント画面の Story / Quest / Challenge と同じ、斜めに区切った帯 */
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    overflow: hidden;
+    padding: 0 var(--safe-right) 0 var(--safe-left);
+    background: var(--tabbar-bg);
+  }
+
+  /* iPhone はキーボードを出すと、下のバーを画面の途中に浮かせて一覧を分断する。打っている間だけ隠す。
+     Android はバーがキーボードの裏に残り、閉じても欄が選ばれたままなので、隠さない */
+  @supports (-webkit-touch-callout: none) {
+    .app:has(main :is(input:not([type='checkbox'], [type='radio']), textarea):focus) .tabbar {
+      visibility: hidden;
+    }
+  }
+
+  .tabbar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 1px 0 var(--line);
+    pointer-events: none;
+  }
+
+  .tab {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: calc(var(--tabbar-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    color: var(--tab-ink);
+    font-size: var(--fs-body);
+    line-height: 1.2;
+  }
+
+  .tab::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: skewX(var(--skew));
+    border-left: 1px solid var(--tab-gap);
+  }
+
+  .tab:first-child::before {
+    left: -40px;
+    border-left: none;
+  }
+
+  .tab:last-child::before {
+    right: -40px;
+  }
+
+  .tab[aria-selected='true'] {
+    color: var(--tab-on-ink);
+  }
+
+  .tab[aria-selected='true']::before {
+    border-color: var(--tab-on);
+    background: var(--tab-on);
+  }
+
+  .tab:active:not([aria-selected='true'])::before {
+    background: rgb(0 0 0 / 6%);
+  }
+
+  .tab:focus-visible {
+    outline-offset: -5px;
+  }
+
+  .tab[aria-selected='true']:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .tab-icon {
+    position: relative;
+    display: grid;
+  }
+
+  .tab .badge-dot {
+    top: -2px;
+    right: -8px;
+  }
+
+  /* 画面を移ったときのフォーカスを受けるだけなので、枠は出さない */
+  main:focus,
+  #stage-card:focus {
+    outline: none;
+  }
+
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px max(var(--gutter), var(--safe-right)) 0 max(var(--gutter), var(--safe-left));
+  }
+
+  /* 広い画面では、タブを上のバーの中央に置く */
+  @media (min-width: 1000px) {
+    .topbar {
+      padding-inline: calc(var(--safe-left) + 24px) calc(var(--safe-right) + 22px);
+    }
+
+    .screen {
+      padding-top: 20px;
+    }
+
+    /* 長いイベント名がタブに重ならないようにする */
+    .event-switch {
+      width: auto;
+      max-width: calc(50vw - 230px);
+    }
+
+    .tabbar {
+      inset: var(--safe-top) auto auto 50%;
+      overflow: visible;
+      width: 390px;
+      padding: 0;
+      background: none;
+      transform: translateX(-50%);
+    }
+
+    .tabbar::after {
+      content: none;
+    }
+
+    .tab {
+      flex-direction: row;
+      gap: 8px;
+      height: var(--topbar-h);
+      padding-bottom: 0;
+      font-size: var(--fs-sm);
+    }
+
+    .tab:first-child::before {
+      left: 0;
+      border-left: 1px solid var(--tab-gap);
+    }
+
+    .tab:last-child::before {
+      right: 0;
+      border-right: 1px solid var(--tab-gap);
+    }
+  }
+
+  /* ── 操作の結果 ── 上のバーが下に伸びた帯 (高さは Toast.tsx の RIBBON_H と合わせる) */
+  .toast {
+    position: fixed;
+    inset: calc(var(--topbar-h) + var(--safe-top)) 0 auto;
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 var(--safe-right) 0 calc(var(--safe-left) + 14px);
+    background: var(--note);
+    box-shadow: var(--sh-bar);
+    color: var(--note-ink);
+    font-size: var(--fs-sm);
+    animation: toast-in 0.18s ease-out;
+  }
+
+  .toast-msg {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .toast-undo {
+    flex: none;
+    height: 44px;
+    padding-inline: 14px;
+    color: var(--note-act);
+  }
+
+  .toast-undo:active {
+    opacity: 0.7;
+  }
+
+  .toast-undo:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -5px;
+  }
+
+  /* ── 保存できない知らせ ── 直るまで残すので、スクロールしても上のバーの下に付いてくる */
+  .save-notice {
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--safe-top) + var(--ribbon-h, 0px));
+    z-index: 18;
+    flex-wrap: wrap;
+    align-items: center;
+    border-radius: 0;
+    padding: 8px max(var(--gutter), var(--safe-right)) 8px max(var(--gutter), var(--safe-left));
+  }
+
+  .save-notice p {
+    flex: 1 1 200px;
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

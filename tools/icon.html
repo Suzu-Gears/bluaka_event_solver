@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<!--
+  アプリのアイコンの元。数字の入力 (クイズの問題数と同じ寸法・色・記号) の数字の所に、周回の印を入れたもの。
+  macOS の Chrome で 512×512 の画面にして撮り、縮めて public/ に置く (＋ と − にヒラギノ丸ゴを使う)。
+    そのまま            Icon-512 / Icon-192 / apple-touch-icon (180)
+    ?k=3.9              Icon-maskable-512 / Icon-maskable-192 (丸く切られても、数字の入力の全体が残る大きさ)
+    ?k=7.4&round        favicon (小さくても周回の印が見える大きさ。角の外は透明)
+-->
+<meta charset="utf-8" />
+<title>アイコンの元</title>
+<style>
+  html,
+  body {
+    margin: 0;
+    background: transparent;
+  }
+  .icon {
+    position: relative;
+    width: 512px;
+    height: 512px;
+    overflow: hidden;
+    background: #77ddff;
+  }
+  .round {
+    border-radius: 22%;
+  }
+  .step {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    height: 41.6px;
+    font: 700 17.6px 'Hiragino Maru Gothic Pro';
+    transform: translate(-50%, -50%) scale(var(--k, 4.6));
+  }
+  .step > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 100%;
+    padding-inline: 0.5em;
+  }
+  .step > *::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.25em;
+    background: #f4f5f6;
+    box-shadow: 0 0.16em 0.1em rgb(0 0 0 / 20%);
+    content: '';
+    transform: skewX(-10deg);
+  }
+  .step > * > * {
+    position: relative;
+  }
+  .minus {
+    color: #fe6f00;
+  }
+  .plus {
+    color: #3dcfff;
+  }
+  .step > .value {
+    align-self: flex-end;
+    width: 42px;
+    height: 95%;
+    padding: 0;
+  }
+  .step > .value::before {
+    background: #4e5b6e;
+    box-shadow: none;
+  }
+</style>
+<div class="icon">
+  <div class="step">
+    <div class="minus"><span>－</span></div>
+    <div class="value">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />
+      </svg>
+    </div>
+    <div class="plus"><span>＋</span></div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.has('k')) document.querySelector('.step').style.setProperty('--k', q.get('k'));
+  if (q.has('round')) document.querySelector('.icon').classList.add('round');
+</script>
+</html>

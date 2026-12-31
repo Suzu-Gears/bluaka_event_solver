@@ -1,0 +1,1110 @@
+/*
+ * 部品。傾き・角丸・色は tokens.css の変数で決める。
+ */
+@layer parts {
+  /* ── 平行四辺形の土台 ──
+     土台 (::before) だけを傾け、字と絵は傾けない。地は単色だけ。
+       --face 地の色 / --h 高さ (左右のはみ出しを箱の中へ収める) / --r 角丸 / --sh 影 */
+  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .quick > button, .stage-pick) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .quick > button, .stage-pick)::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--h, 0px) * var(--skew-inset));
+    z-index: -1;
+    transform: skewX(var(--skew));
+    border-radius: var(--r, 0);
+    background-color: var(--face, transparent);
+    box-shadow: var(--sh, none);
+    pointer-events: none;
+  }
+
+  /* 輪も土台と一緒に傾ける */
+  :is(.btn, .chip, .seg > button, .step > button, .keypad > button, .quick > button):focus-visible {
+    outline: none;
+    z-index: 1;
+  }
+
+  :is(.btn, .chip, .seg > button, .step > button, .keypad > button, .quick > button):focus-visible::before {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* ── 白い面 ── 四辺とも同じ細い線で囲む。見出し (.section-head) は中に入れず、上に置く */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: var(--pad-panel);
+    border-radius: var(--r-panel);
+    background: var(--panel);
+    box-shadow: var(--sh-rim);
+  }
+
+  .panel.empty {
+    align-items: center;
+    padding: 24px 16px;
+    font-size: var(--fs-sm);
+    text-align: center;
+  }
+
+  /* 語の途中で折らない。折ってよい所は、文の中の <wbr> で決める */
+  .panel.empty p {
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+
+  .empty-title {
+    font-size: var(--fs-md);
+  }
+
+  /* ── 置き場所 ── 白い面の上では、白いボタンに縁を付け、切り替えの面を濃くする */
+  :is(.panel, .list-row, .notice, .sheet-body, .sheet-foot) {
+    --plain: var(--key);
+    --plain-ink: var(--on-panel-ink);
+    --plain-sh: var(--sh-line);
+    --seg: var(--on-panel-seg);
+    --step-sh: var(--sh-line-soft);
+  }
+
+  /* ── ボタン ── 大きさは btn (44px) / btn-md (52px) / btn-primary (60px)。
+     btn = 白・小さい角丸 (絞り込み・並べ替え・一括選択・前後の移動)。
+     押すと何かが起きるものは角丸を大きくし、色で強さを分ける:
+     btn-act = 淡い水色 (補助) / btn-do = 水色 (入る・実行・確定) / btn-primary = 黄 (決め手、1 画面に 1 つ) */
+  .btn {
+    --h: var(--h-sm);
+    --face: var(--plain);
+    --r: var(--r-plain);
+    --sh: var(--plain-sh);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--h);
+    padding: 4px 12px;
+    color: var(--plain-ink);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: transform var(--t-press);
+  }
+
+  .btn-md {
+    --h: var(--h-md);
+
+    padding-inline: 16px;
+    font-size: var(--fs-md);
+  }
+
+  .btn-primary {
+    --h: var(--h-lg);
+
+    padding-inline: 16px;
+    font-size: var(--fs-xl);
+  }
+
+  :is(.btn-act, .btn-do, .btn-primary) {
+    --r: var(--r-btn);
+    --sh: var(--sh-btn);
+  }
+
+  .btn-act {
+    --face: var(--pale);
+
+    color: var(--pale-ink);
+  }
+
+  .btn-do {
+    --face: var(--do);
+
+    color: var(--do-ink);
+  }
+
+  .btn-primary {
+    --face: var(--go);
+
+    color: var(--go-ink);
+  }
+
+  .btn-danger {
+    color: var(--danger);
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  .btn:is(:disabled, [aria-disabled='true']) {
+    --face: var(--off);
+
+    color: var(--off-ink);
+  }
+
+  .btn:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.95);
+  }
+
+  .btn-block:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.98);
+  }
+
+  /* 横に並べる。入りきるあいだは同じ幅にし、入らないときだけ折り返す */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 4px;
+  }
+
+  .btn-row > .btn {
+    flex: 1 1 0;
+    min-width: max-content;
+    max-width: 100%;
+  }
+
+  /* ── ボタンの上の吹き出し ── 押すと何がどう変わるかを、右上の角に重ねて見せる */
+  .balloon-host {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .balloon-host > .btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+
+  .balloon {
+    position: absolute;
+    right: 14px;
+    bottom: calc(100% - 8px);
+    /* フォーカスしたボタン (z-index: 1) より上に描く */
+    z-index: 2;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--balloon);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+    filter: var(--rim-balloon);
+  }
+
+  /* 読み上げが中身の変化に気付けるよう、空のときも消さずに透明にしておく */
+  .balloon:empty {
+    opacity: 0;
+  }
+
+  .balloon::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 20px;
+    border: solid transparent;
+    border-width: 8px 0 0 11px;
+    border-top-color: var(--balloon);
+  }
+
+  .balloon b {
+    color: var(--ink);
+  }
+
+  /* 並んだ幅の狭いボタンでは左にそろえ、長い数でも画面の外へ出ないようにする */
+  .btn-row > .balloon-host {
+    min-width: max-content;
+  }
+
+  .btn-row .balloon {
+    right: auto;
+    left: 8px;
+  }
+
+  .btn-row .balloon::after {
+    right: auto;
+    left: 18px;
+    border-width: 8px 11px 0 0;
+  }
+
+  /* 絵だけのボタン (上のバー・ごみ箱・閉じる) */
+  .icon-btn {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    color: var(--icon);
+    transition: transform var(--t-press);
+  }
+
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .icon-btn:disabled {
+    color: var(--icon-off);
+  }
+
+  .icon-btn:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* ── 節 ── 見出しの帯の下に、白い面か行を並べる */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  /* 見出しの帯 (ui/SectionHead.tsx)。題と「?」は中央、補足は右 */
+  .section-head {
+    --h: var(--h-head);
+    --face: var(--head);
+    --r: var(--r-head);
+    /* 紺の地の上では、輪を白にする */
+    --focus: #ffffff;
+
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    height: var(--h);
+    padding-inline: 12px;
+    color: var(--head-ink);
+    font-size: var(--fs-sm);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .section-title {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-side {
+    justify-self: end;
+    font-size: var(--fs-body);
+  }
+
+  /* 見出しの横の「?」。見た目は 20px、押せる範囲は 44px */
+  .help-btn {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--help-face);
+    color: var(--help-ink);
+    font-size: var(--fs-body);
+    line-height: 1;
+  }
+
+  .section-head .help-btn {
+    background: var(--head-btn);
+    color: var(--head-btn-ink);
+  }
+
+  .help-btn::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  .help-body {
+    display: grid;
+    gap: 12px;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  .help-body dl {
+    display: grid;
+    gap: 10px;
+  }
+
+  .help-body dt {
+    color: var(--ink);
+  }
+
+  .help-list h3 {
+    color: var(--ink);
+    font-size: inherit;
+  }
+
+  .help-list ul {
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+
+  /* 画面やウィンドウに残した短い説明 */
+  .help {
+    color: var(--muted);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+
+  /* ── 札 ── 押せない小さな印 */
+  .tag {
+    --h: 22px;
+    --face: var(--tag);
+    --r: var(--r-tag);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    height: var(--h);
+    padding-inline: 9px;
+    color: var(--tag-ink);
+    font-size: var(--fs-body);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tag-ok {
+    --face: var(--ok);
+
+    color: var(--ok-ink);
+  }
+
+  .tag-new {
+    --face: var(--tag-new);
+  }
+
+  /* ── 切り替え ── 1 つだけ選ぶ、横につながった形。両端だけ角丸 */
+  .seg,
+  .step {
+    --h: var(--h-sm);
+
+    display: flex;
+    gap: 2px;
+    padding-inline: 4px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .seg > button {
+    --face: var(--seg);
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: var(--h);
+    padding: 2px;
+    color: var(--seg-ink);
+    font-size: var(--fs-sm);
+    line-height: 1.15;
+  }
+
+  /* 幅の狭い画面 (SE など) で、4 文字の選択肢が折り返さないようにする */
+  @media (max-width: 359px) {
+    .seg > button {
+      font-size: var(--fs-body);
+    }
+  }
+
+  .seg > :first-child {
+    --r: var(--r-seg) 0 0 var(--r-seg);
+  }
+
+  .seg > :last-child {
+    --r: 0 var(--r-seg) var(--r-seg) 0;
+  }
+
+  .seg > button:is([aria-checked='true'], [aria-pressed='true']) {
+    --face: var(--sel);
+
+    color: var(--sel-ink);
+  }
+
+  .seg > button:active::before {
+    filter: brightness(0.94);
+  }
+
+  /* ── 数字の入力 ── MIN / − / 数字 / ＋ / MAX。1 つずつ影の付いた面にする。
+     すき間 (高さの 0.12 倍) と幅の比は、ゲームの購入・掃討の画面に合わせる */
+  .step {
+    gap: 0;
+  }
+
+  /* 傾きの左右のはみ出しは箱の中に収めてあるので、箱どうしを重ねて面のすき間を詰める */
+  .step > * + * {
+    margin-left: calc(var(--h) * (0.12 - 2 * var(--skew-inset)));
+  }
+
+  .step > * {
+    --r: var(--r-seg);
+
+    display: flex;
+    flex: 48 1 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: var(--h);
+    font-size: var(--fs-md);
+    line-height: normal;
+  }
+
+  .step > button {
+    --face: var(--step);
+    --sh: var(--step-sh);
+
+    color: var(--step-ink);
+    transition: transform var(--t-press);
+  }
+
+  .step > :is(.step-minus, .step-plus) {
+    flex-grow: 36;
+  }
+
+  /* 桁 (--len、コンマを含む字数) が多いときは、数字の面を広げてほかを詰める */
+  .step > .step-value {
+    --face: var(--value);
+
+    flex-grow: max(62, var(--len, 1) * 14);
+    color: var(--value-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 数字の面はキーより少し低く、下をそろえる。触れる大きさは保つ */
+  .step > .step-value::before {
+    top: 5%;
+  }
+
+  /* 幅の狭い画面 (SE など) でも、99,999 が切れないようにする (16px より小さいと iOS が拡大する) */
+  @media (max-width: 359px) {
+    .step > * {
+      font-size: var(--fs-sm);
+    }
+  }
+
+  .step-minus svg {
+    color: var(--step-minus);
+  }
+
+  .step-plus svg {
+    color: var(--step-plus);
+  }
+
+  .step > button:active:not([aria-disabled='true']) {
+    transform: scale(0.95);
+  }
+
+  .step > button[aria-disabled='true'] {
+    --face: var(--step-off);
+
+    color: var(--step-off-ink);
+  }
+
+  .step > button[aria-disabled='true'] svg {
+    color: inherit;
+  }
+
+  .step-value input,
+  .step-value select {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: inherit;
+    text-align: center;
+    text-align-last: center;
+    outline: none;
+  }
+
+  .step-value select option {
+    color: #17202c;
+  }
+
+  /* 単位を添えるときは、数字と単位をまとめて中央に置く。
+     桁数 (--len) が多いほど単位の右の空きを減らし、数字が切れないようにする */
+  .step-value:has(small) input {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+    text-align-last: right;
+  }
+
+  .step-value > small {
+    flex: 0 0 max(1em, 50% + 0.5em - var(--len, 2) * 0.28em);
+    font-size: inherit;
+    text-align: left;
+  }
+
+  .step-value:focus-within::before {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .step-value:focus-within {
+    z-index: 1;
+  }
+
+  /* ── 見せるだけの数字 ── 「あと約 85 周」。押せる物・打てる物は平行四辺形なので、こちらは面も枠も付けない */
+  .facts {
+    display: flex;
+    /* 同じ幅で並べ、桁が多くて並ばないときは上下に分ける */
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    line-height: 1.1;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .facts > * {
+    flex: 1 1 0;
+    min-width: max-content;
+  }
+
+  .facts b {
+    margin-inline: 2px;
+    font-size: var(--fs-num);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 棒 ── 満ちた部分は背景で描く (要素を重ねて動かすと iOS の Safari で描き残しの線が出る)。
+     --first 初めから持っていた分 / --full 合計 (どちらも %) / --h 高さ */
+  .bar {
+    --h: 12px;
+    --tint: color-mix(in srgb, var(--c, var(--fill)) 52%, var(--bar-first));
+
+    position: relative;
+    display: block;
+    height: var(--h);
+    /* 傾けた両端を、上下の帯やマスとそろえる */
+    margin-inline: calc(var(--h) * var(--skew-inset));
+    background:
+      linear-gradient(var(--tint) 0 0) 0 0 / var(--first, 0%) 100% no-repeat,
+      linear-gradient(var(--c, var(--fill)) 0 0) 0 0 / var(--full, 0%) 100% no-repeat,
+      var(--trough);
+    transform: skewX(var(--skew));
+    transition: background-size var(--t-bar);
+  }
+
+  .bar-lg {
+    --h: 24px;
+
+    display: grid;
+    place-items: center;
+  }
+
+  /* 数字は白く縁取って、棒のどの色の上でも読めるようにする */
+  .bar-num {
+    transform: skewX(calc(var(--skew) * -1));
+    color: var(--bar-ink);
+    font-size: 15px;
+    line-height: 1;
+    -webkit-text-stroke: 3.5px var(--bar-halo);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* 「所持数 / 目標」は「/」を棒の真ん中に置き、並んだ棒の間で縦にそろえる */
+  .bar-pair {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.4em;
+  }
+
+  .bar-pair > :first-child {
+    text-align: right;
+  }
+
+  /* ── アイテム名の前の印 ── */
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: var(--c, var(--muted));
+    vertical-align: -0.125em;
+  }
+
+  .dot.dot-icon {
+    background: none;
+  }
+
+  /* ── 入力欄 ── 字は 16px (それより小さいと iOS が拡大する)。線は影で描き、太さが変わっても字が動かない */
+  .text-input,
+  .num-input,
+  .select,
+  textarea.paste-area {
+    --edge: inset 0 0 0 1px var(--line-strong);
+
+    width: 100%;
+    min-height: var(--h-field);
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--r-field);
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: var(--field);
+    box-shadow: var(--edge);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+  }
+
+  :is(.text-input, .num-input, .select, textarea.paste-area):focus {
+    --edge: inset 0 0 0 2px var(--focus-in);
+
+    outline: none;
+  }
+
+  :is(.text-input, .num-input, textarea)::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+
+  :is(.text-input, .num-input, .select):disabled {
+    background-color: var(--off);
+    color: var(--off-ink);
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .num-input {
+    text-align: center;
+  }
+
+  /*
+   * iOS Safari は日付欄をネイティブの見た目で描き、中身に合わせた幅と高さになって
+   * 隣の欄とそろわない (値も中央に寄る)。見た目を外して、ほかの欄と同じ箱にする
+   */
+  .text-input[type='date'] {
+    display: block;
+    height: var(--h-field);
+    min-width: 0;
+    line-height: var(--h-field);
+  }
+
+  /* iOS は値をこの内側の箱に描き、箱の高さが中身に合わせて縮むと上に寄る */
+  .text-input[type='date']::-webkit-date-and-time-value {
+    min-height: var(--h-field);
+    margin: 0;
+    line-height: var(--h-field);
+    text-align: left;
+  }
+
+  /* PC の Chrome が出す黒いカレンダーの絵を、ほかの絵 (--icon) の紺に近づける */
+  .text-input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(37%) sepia(28%) saturate(1050%) hue-rotate(184deg);
+  }
+
+  .select {
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12' fill='none' stroke='%232d4562' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 8 8 8-8'/%3E%3C/svg%3E");
+    background-position: calc(100% - 12px) 50%;
+    background-size: 13px 8px;
+    background-repeat: no-repeat;
+  }
+
+  textarea.paste-area {
+    display: block;
+    min-height: 160px;
+    padding: 10px 12px;
+    font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
+    line-height: 1.5;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+    resize: vertical;
+  }
+
+  .field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .field-label {
+    color: var(--ink);
+    font-size: var(--fs-body);
+  }
+
+  /* 見出しが折り返しても、欄の高さをそろえる */
+  .field-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .field-row > .field {
+    flex: 1;
+  }
+
+  /* ── 数字を打つ欄 (.cell) ── ステージの表と、目標の「現在・目標」。中に NumInput を置く label。
+     --h 高さ / --face 面 / --edge 縁。--d は、傾きで左右にずれる幅 */
+  .cell {
+    --h: 40px;
+    --d: calc(var(--h) * var(--skew-inset) * 2);
+    --face: var(--cell);
+    --edge: var(--cell-line);
+    --r: var(--r-plain);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 2px + var(--d));
+    height: calc(var(--h) + var(--gap-t, 0px) + var(--gap-b, 0px));
+    margin: 0 0 2px calc(1px - var(--d) / 2);
+    padding: var(--gap-t, 0px) calc(var(--d) / 2) var(--gap-b, 0px);
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    cursor: text;
+  }
+
+  /* 土台 (::after) だけを傾ける (::before は増加分の「+」に使う)。
+     面だけでは地と見分けにくいので、ほかの入力欄と同じように線で囲む */
+  .cell::after {
+    content: '';
+    position: absolute;
+    inset: var(--gap-t, 0px) calc(var(--d) / 2) var(--gap-b, 0px);
+    z-index: -1;
+    transform: skewX(var(--skew));
+    border-radius: var(--r);
+    background: var(--face);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    pointer-events: none;
+  }
+
+  .cell .num-input {
+    /* 移った先の欄が、残した番号の帯に隠れないようにする */
+    scroll-margin-top: 56px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: var(--fs-sm);
+  }
+
+  /* :where で弱くする (空の欄にフォーカスしたとき、下の濃い面を打ち消さないように) */
+  .cell:where(:has(.num-input:placeholder-shown)) {
+    --face: var(--cell-empty);
+  }
+
+  /* 入力中の欄は、数字の入力の値と同じ濃い面に白い字 */
+  .cell:focus-within {
+    --face: var(--value);
+    --edge: transparent;
+
+    color: var(--value-ink);
+  }
+
+  .cell:focus-within .num-input {
+    color: inherit;
+  }
+
+  .cell:focus-within .num-input::placeholder {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .cell .num-input::selection {
+    background: rgb(255 255 255 / 30%);
+  }
+
+  /* ── チェック (ui/CheckBox.tsx) ── 四角と文字の全体を押せる */
+  .check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* 文字の無いときも、押せる範囲を 44px にする */
+  .check::after {
+    content: '';
+    position: absolute;
+    inset: 0 -6px;
+  }
+
+  .check-box {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--check-line);
+    border-radius: 4px;
+    background: var(--field);
+  }
+
+  .check-box svg {
+    position: absolute;
+    inset: -2px;
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .check-rim {
+    stroke: var(--check-rim);
+    stroke-width: 7;
+  }
+
+  .check-fill {
+    stroke: var(--check-fill);
+    stroke-width: 5;
+  }
+
+  .check:focus-visible {
+    outline-offset: 0;
+  }
+
+  /* ── 名前の付いた選択肢 (アイテムなど) ── */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 4px;
+  }
+
+  .chip {
+    --h: var(--h-sm);
+    --face: var(--key);
+    --r: var(--r-plain);
+    --sh: var(--sh-line);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: var(--h);
+    padding: 2px 14px;
+    color: var(--ink);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition: transform var(--t-press);
+  }
+
+  .chip:active {
+    transform: scale(0.95);
+  }
+
+  .chip:is([aria-pressed='true'], [aria-checked='true']) {
+    --face: var(--sel);
+    --sh: none;
+
+    color: var(--sel-ink);
+  }
+
+  .chip-add {
+    --face: var(--do);
+    --r: var(--r-btn);
+    --sh: var(--sh-btn);
+
+    color: var(--do-ink);
+  }
+
+  .chip-tag {
+    flex: none;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: var(--fs-note);
+  }
+
+  .chip:is([aria-pressed='true'], [aria-checked='true']) .chip-tag {
+    color: inherit;
+  }
+
+  /* ── 行の一覧 ── 背景にもウィンドウにも、白い行を直接並べる */
+  .list {
+    display: grid;
+    gap: var(--gap-list);
+  }
+
+  .list-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 10px 12px 10px 16px;
+    border-radius: var(--r-row);
+    background: var(--row);
+    box-shadow: var(--sh-rim);
+    color: var(--ink);
+    text-align: left;
+    transition: transform var(--t-press);
+  }
+
+  .list-row:focus-visible {
+    outline-offset: 1px;
+  }
+
+  button.list-row:active {
+    transform: scale(0.98);
+    filter: brightness(0.96);
+  }
+
+  .list-row .main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .list-row .title {
+    font-size: var(--fs-md);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 359px) {
+    .list-row .title {
+      font-size: var(--fs-sm);
+    }
+  }
+
+  .list-row .sub {
+    color: var(--muted);
+    font-size: var(--fs-body);
+    overflow-wrap: anywhere;
+  }
+
+  /* 項目の途中ではなく、項目の間で折り返す */
+  .list-row .sub > span {
+    display: inline-block;
+    margin-right: 0.5em;
+  }
+
+  .list-row > :is(svg, .badge-host) {
+    color: var(--icon);
+  }
+
+  .list-row > svg.ok {
+    color: var(--accent-text);
+  }
+
+  /* 行の右に置く小さいボタン。押せる範囲は 44px に広げる */
+  .list-row .btn:not(.btn-block, .btn-row > *) {
+    --h: 38px;
+
+    flex: none;
+    min-width: 84px;
+    padding-inline: 12px;
+    font-size: var(--fs-body);
+    white-space: nowrap;
+  }
+
+  .list-row .btn:not(.btn-block, .btn-row > *)::after {
+    content: '';
+    position: absolute;
+    inset: -3px 0;
+  }
+
+  /* ── 項目と値の行 ── */
+  .rows {
+    display: grid;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row:last-child {
+    border-bottom: none;
+  }
+
+  .row .name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+
+  /* 赤い印 (知らせがある) */
+  .badge-host {
+    position: relative;
+  }
+
+  .badge-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #fb4415;
+    transform: rotate(45deg);
+  }
+
+  .btn .badge-dot {
+    top: -4px;
+    right: 0;
+  }
+
+  .list-row .badge-dot {
+    top: -4px;
+    right: -4px;
+  }
+
+  /* 注意 (条件が変わった など) */
+  .notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    line-height: 1.45;
+  }
+
+  .notice.error {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}

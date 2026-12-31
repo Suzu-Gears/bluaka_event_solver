@@ -1,0 +1,152 @@
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Tab で移った先が、上下のバーの後ろに隠れないようにする */
+    scroll-padding: calc(var(--topbar-h) + var(--safe-top) + 12px) 0 calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: var(--fs-body);
+    line-height: 1.4;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 地の模様。濃淡と三角を許すのは背景だけ。上が青く、下へ薄くなる */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 258 376' width='258' height='376'%3E%3Cg fill='%23fff'%3E%3Cpath opacity='.14' d='M0 0h258L129 188z'/%3E%3Cpath opacity='.05' d='M0 0l129 188H0z'/%3E%3Cpath opacity='.09' d='M258 0v188H129z'/%3E%3Cpath opacity='.12' d='M0 188h129L0 376z'/%3E%3Cpath opacity='.06' d='M129 188l129 188H0z'/%3E%3Cpath opacity='.15' d='M129 188h129v188z'/%3E%3C/g%3E%3C/svg%3E")
+        50% 0 / 258px 376px,
+      linear-gradient(#b3e3f2 0 38%, #c8e5f6 52%, #d7e8f2 68%, #dfe5ed);
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 文の折り返し。折ってよい所には、ui/Phrases が幅の無い空白を入れ、文節を span で囲んである。
+     text-wrap: pretty は使わない (iOS の Safari は、行の途中でも早めに折ってしまう) */
+  .phrases {
+    overflow-wrap: anywhere;
+  }
+
+  .phrase {
+    white-space: nowrap;
+  }
+
+
+  /* 太さは 1 つだけ。ゲームも題・名前・ボタンの太さを変えていない */
+  h1,
+  h2,
+  h3,
+  b,
+  strong,
+  th {
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+
+  button {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  img,
+  svg {
+    display: block;
+    flex: none;
+  }
+
+  /* 表の数字は桁をそろえる */
+  table,
+  input,
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  /* 面を付けない達成の字 */
+  .ok {
+    color: var(--accent-text);
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

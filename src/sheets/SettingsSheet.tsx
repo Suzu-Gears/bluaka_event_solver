@@ -14,7 +14,7 @@ import { useTask } from './settings/useTask';
 import { shortcutPageText, transferText } from '../text';
 
 type PageId = 'sync' | 'shortcut' | 'transfer' | 'update';
-/** 神名文字の記録 (別のアプリ) */
+/** 神名文字カウンター (別のアプリ) */
 const SHINMEI_URL = 'https://bluaka-shinmei.pages.dev/';
 
 /** 設定で開く所。index は目次 */

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<!--
+  リンクを貼ったときに出る画像 (public/og-image.png) の元。
+  macOS の Chrome で 1200×630 の画面にして撮る (＋ と − にヒラギノ丸ゴを使う)
+-->
+<meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(../src/styles/aomaru-jp-core.woff2)}
+html,body{margin:0}
+.c{background:#fff;width:1200px;height:630px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;color:#2d4562;font-family:J;line-height:1.15}
+.col{flex-direction:column;gap:50px}
+.n{text-align:center;white-space:nowrap}
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    height: 41.6px;
+    font: 700 17.6px 'Hiragino Maru Gothic Pro';
+    zoom: var(--k);
+  }
+  .step > * {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 100%;
+    padding-inline: 0.5em;
+  }
+  .step > *::before {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.25em;
+    background: #f4f5f6;
+    box-shadow: 0 0.16em 0.1em rgb(0 0 0 / 20%);
+    content: '';
+    transform: skewX(-10deg);
+  }
+  .step > * > * {
+    position: relative;
+  }
+  /* 白い地の上では、ボタンに縁を付ける (アプリの白い面の上と同じ) */
+  .step > :not(.value)::before {
+    box-shadow: 0 0 0 0.45px rgb(45 69 98 / 22%), 0 0.16em 0.1em rgb(0 0 0 / 20%);
+  }
+  .minus {
+    color: #fe6f00;
+  }
+  .plus {
+    color: #3dcfff;
+  }
+  .step > .value {
+    align-self: flex-end;
+    width: 42px;
+    height: 95%;
+    padding: 0;
+  }
+  .step > .value::before {
+    background: #4e5b6e;
+    box-shadow: none;
+  }
+</style><div class="c col"><div style="--k:4.8">  <div class="step">
+    <div class="minus"><span>－</span></div>
+    <div class="value">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5" />
+      </svg>
+    </div>
+    <div class="plus"><span>＋</span></div>
+  </div>
+</div><div class="n" style="font-size:68px">ブルアカ イベント周回ソルバー</div></div>

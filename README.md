@@ -11,7 +11,7 @@ Blue Archive のイベント周回で「どのステージを何周すればよ�
 - 毎日の周回をテンキーで記録し、残り周回数・今日の目安 AP を表示
 - 複数の端末で同期 (合言葉だけで結び付け。オフラインで記録しても後でまとまる)
 
-神名文字の記録は、別のアプリ「[神名文字](https://github.com/Suzu-Gears/bluaka-shinmei)」にあります。合言葉とデータは、アプリごとに別です。
+神名文字の所持数の記録と必要数の計算は、別のアプリ「[神名文字カウンター](https://github.com/Suzu-Gears/bluaka-shinmei)」にあります。合言葉とデータは、アプリごとに別です。
 
 ## 画面
 
@@ -222,6 +222,7 @@ python3 tools/build-fonts.py
 ### アイコン
 
 [`tools/icon.html`](tools/icon.html) がアプリのアイコンの元の絵です。大きさごとの撮り方は、ファイルの先頭に書いています。
+[`tools/og-image.html`](tools/og-image.html) は、リンクを貼ったときに出る画像 (`public/og-image.png`) の元です。
 
 画面の中のアイコン (`src/assets/` の SVG) は、ゲームの絵に寄せて図形で描き起こしたものです。
 
@@ -248,6 +249,6 @@ python3 tools/build-fonts.py
 コードは [MIT License](LICENSE) です。次のものは含みません。
 
 - 書体: 上の「書体」のとおり、それぞれのライセンスに従います
-- Blue Archive の名称と、ゲームの絵に寄せて描いたアイコン (`src/assets/` と `public/icons/`): ゲームの権利は、その権利者にあります
+- Blue Archive の名称と、ゲームの絵に寄せて描いたアイコン (`src/assets/`・`public/icons/`・`public/og-image.png`): ゲームの権利は、その権利者にあります
 
 使っているライブラリのライセンス文は [`public/licenses.txt`](public/licenses.txt) にまとめています。

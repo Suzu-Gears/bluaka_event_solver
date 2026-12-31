@@ -17,7 +17,7 @@ export default function TransferPage({ ev, onDone }: { ev: EventDoc | null; onDo
       {ev && (
         <SettingRow
           title="データをコピー"
-          sub={`表示中の「${ev.meta.name || '(名前なし)'}」`}
+          sub={<span className="shared-name">{`表示中の「${ev.meta.name || '(名前なし)'}」`}</span>}
           help={<HelpButton title="データをコピー" text={transferText.help} />}
         >
           <button className="btn btn-do" onClick={() => copyText(exportEvent(ev), 'イベントデータ')}>

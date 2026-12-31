@@ -18,6 +18,12 @@
     word-break: keep-all;
   }
 
+  /* 長いイベント名は語の途中でも折る。上の折り方だと、閉じかっこだけが次の行に落ちる */
+  .setting-row .sub > .shared-name {
+    word-break: normal;
+    line-break: strict;
+  }
+
   .setting-row h3 {
     text-wrap: balance;
   }

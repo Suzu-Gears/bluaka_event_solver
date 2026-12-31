@@ -10,7 +10,7 @@ import Phrases from '../../ui/Phrases';
  * 配布している iPhone のショートカット (本番の /api/shortcut を呼ぶ)。
  * 同期コードは入っておらず、追加するときに「読み込み時の質問」で各自が入れる
  */
-const SHORTCUT_LINK = 'https://www.icloud.com/shortcuts/fa526f3940e04ffea15a908c5e76fb22';
+const SHORTCUT_LINK = 'https://www.icloud.com/shortcuts/bad3bf6c5cae4234abc5195a36dd23cb';
 
 /** iPhone のショートカットの入手と、入れる同期コードのコピー。ボタンは手順の順に並べる */
 export default function ShortcutPage({ syncKey }: { syncKey: string }) {

@@ -9,6 +9,7 @@ import { IconName } from '../../ui/Icon';
 import TextInput from '../../ui/TextInput';
 import { keepFocus } from '../../ui/focus';
 import { JoinForm, KeyPanel } from './KeyForms';
+import Phrases from '../../ui/Phrases';
 import SettingRow from './SettingRow';
 import { RunTask } from './useTask';
 import { syncText } from '../../text';
@@ -65,7 +66,7 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
 
   return (
     <div className="list">
-      <SettingRow icon={phase.icon} title={phase.text} sub={statusNote(status)} bad={phase.bad}>
+      <SettingRow icon={phase.icon} title={<Phrases text={phase.text} />} sub={statusNote(status)} bad={phase.bad}>
         <button
           className="btn btn-do"
           disabled={busy || status.phase === 'syncing'}

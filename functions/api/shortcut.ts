@@ -17,7 +17,7 @@
 
 import { normalizeDoc } from '../../src/model/normalize';
 import { pickEvent, recordFromShortcut, stageMenu, stagePrompts } from '../../src/model/shortcut';
-import { Env, MAX_DOC_LENGTH, authorize, ensureSchema, error, json, readBody } from '../../server/sync';
+import { Env, authorize, docTooLarge, ensureSchema, error, json, readBody } from '../../server/sync';
 import { shortcutText } from '../../src/text';
 
 const fail = (text: string) => json({ ok: false, error: text, text });
@@ -66,6 +66,7 @@ async function handle(request: Request, env: Env, method: string): Promise<Respo
 
   // POST (ほかのメソッドは onRequest で弾いている)
   const body = await readBody(request);
+  if (!body) return fail(shortcutText.tooLarge);
   const stage = String(body.stage ?? '');
   const count = Number(body.count);
   // 別の端末が同時に保存していたら (版が進んでいたら) 読み直して足し直す
@@ -75,7 +76,7 @@ async function handle(request: Request, env: Env, method: string): Promise<Respo
     const result = recordFromShortcut(state.doc, stage, count, Date.now());
     if (!result.ok) return fail(result.error);
     const doc = JSON.stringify(result.doc);
-    if (doc.length > MAX_DOC_LENGTH) return fail(shortcutText.tooLarge);
+    if (docTooLarge(doc)) return fail(shortcutText.tooLarge);
     const saved = await db
       .prepare(
         `UPDATE sync_docs SET doc = ?1, rev = rev + 1, updated_at = ?2

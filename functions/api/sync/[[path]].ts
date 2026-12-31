@@ -13,22 +13,29 @@
  */
 
 import {
-  CREATE_LIMIT,
   Env,
-  MAX_DOC_LENGTH,
+  allowCreate,
   authorize,
   createKey,
+  docTooLarge,
   ensureSchema,
   error,
   generateKey,
-  hit,
-  ipBucket,
   json,
   keyHash,
   readBody,
 } from '../../../server/sync';
 
-export const onRequest: PagesFunction<Env> = async ({ request, env, params }) => {
+export const onRequest: PagesFunction<Env> = async (context) => {
+  try {
+    return await handle(context);
+  } catch {
+    // D1 の 1 日の枠を使い切ったときなど。想定外の失敗でも JSON で返す
+    return error(500, 'server error');
+  }
+};
+
+const handle: PagesFunction<Env> = async ({ request, env, params }) => {
   const segments = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
   const action = segments.join('/');
   const method = request.method.toUpperCase();
@@ -44,10 +51,10 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
 
   // ── 発行 ──
   if (action === 'create' && method === 'POST') {
-    const body = await readBody(request);
-    if (env.SYNC_INVITE && body.invite !== env.SYNC_INVITE) return error(403, 'invite required');
-    if (!(await hit(db, await ipBucket(request, 'create'), CREATE_LIMIT))) {
-      return error(429, 'too many attempts');
+    // 断る相手の本文は読まない
+    if (!(await allowCreate(request, db))) return error(429, 'too many attempts');
+    if (env.SYNC_INVITE && (await readBody(request))?.invite !== env.SYNC_INVITE) {
+      return error(403, 'invite required');
     }
     // ついでに期限切れの回数記録を掃除する
     await db.prepare('DELETE FROM sync_rate WHERE reset_at < ?1').bind(Date.now()).run();
@@ -84,10 +91,11 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, params }) =>
   // ── 保存 ──
   if (method === 'PUT') {
     const body = await readBody(request);
+    if (!body) return error(413, 'payload too large');
     const doc = typeof body.doc === 'string' ? body.doc : '';
     const rev = typeof body.rev === 'number' ? body.rev : -1;
     if (!doc) return error(400, 'doc required');
-    if (doc.length > MAX_DOC_LENGTH) return error(413, 'payload too large');
+    if (docTooLarge(doc)) return error(413, 'payload too large');
     const result = await db
       .prepare(
         `UPDATE sync_docs SET doc = ?1, rev = rev + 1, updated_at = ?2

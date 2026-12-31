@@ -15,9 +15,15 @@ export interface Env {
   SYNC_INVITE?: string;
 }
 
-export const MAX_DOC_LENGTH = 1_000_000;
-/** 発行: 1 つの IP から 1 時間に 10 回まで */
-export const CREATE_LIMIT = { count: 10, windowMs: 60 * 60 * 1000 };
+/** 文書の上限 (UTF-8 のバイト数)。ふだんの記録は 0.1MB ほど。D1 の 1 行の上限 (2MB) よりは必ず小さくする */
+const MAX_DOC_BYTES = 1_000_000;
+/** 本文の上限。文書は JSON の文字列として届くので、記号に \ が付いて膨らむ分を見込む */
+const MAX_BODY_BYTES = 3_000_000;
+/** 発行: 1 つの IP から 1 時間に 10 回、1 日に 20 回まで。文書は消すまで残るので、容量を埋められないようにする */
+const CREATE_LIMITS = [
+  { kind: 'create', count: 10, windowMs: 60 * 60 * 1000 },
+  { kind: 'create-day', count: 20, windowMs: 24 * 60 * 60 * 1000 },
+];
 /** 間違った合言葉: 1 つの IP から 10 分に 20 回まで */
 const FAIL_LIMIT = { count: 20, windowMs: 10 * 60 * 1000 };
 
@@ -92,14 +98,47 @@ export function keyHash(key: string): Promise<string> {
   return sha256Hex(`bluaka-event-solver:${key}`);
 }
 
-export async function ipBucket(request: Request, kind: string): Promise<string> {
-  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+/** IPv6 は 1 人が /64 の中の番地を自由に変えられるので、/64 までで 1 つと数える */
+export function network(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.toLowerCase().split('::');
+  const groups = head ? head.split(':') : [];
+  const rest = tail ? tail.split(':') : [];
+  while (tail !== undefined && groups.length + rest.length < 8) groups.push('0');
+  return [...groups, ...rest]
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':');
+}
+
+async function ipBucket(request: Request, kind: string): Promise<string> {
+  const ip = network(request.headers.get('CF-Connecting-IP') ?? 'unknown');
   // IP アドレスそのものは保存しない
   return `${kind}:${(await sha256Hex(ip)).slice(0, 16)}`;
 }
 
+/**
+ * 上限の内なら 1 つ数えて true、使い切っていたら false。
+ * 使い切った後は書き込まない (断るたびに書くと、連打だけで D1 の 1 日の書き込みを使い切れてしまう)
+ */
+async function allow(
+  db: D1Database,
+  bucket: string,
+  limit: { count: number; windowMs: number },
+): Promise<boolean> {
+  return !(await isBlocked(db, bucket, limit)) && (await hit(db, bucket, limit));
+}
+
+/** 合言葉を発行してよいか。よければ 1 回と数える */
+export async function allowCreate(request: Request, db: D1Database): Promise<boolean> {
+  for (const limit of CREATE_LIMITS) {
+    if (!(await allow(db, await ipBucket(request, limit.kind), limit))) return false;
+  }
+  return true;
+}
+
 /** 回数を 1 つ数え、上限を超えていたら false */
-export async function hit(
+async function hit(
   db: D1Database,
   bucket: string,
   limit: { count: number; windowMs: number },
@@ -170,9 +209,31 @@ export async function createKey(db: D1Database): Promise<string> {
   }
 }
 
-export async function readBody(request: Request): Promise<Record<string, unknown>> {
+/** 文書が大きすぎて保存できないか */
+export function docTooLarge(doc: string): boolean {
+  return new TextEncoder().encode(doc).length > MAX_DOC_BYTES;
+}
+
+/** 本文の JSON。読めなければ空、大きすぎれば null。大きさは申告 (Content-Length) が無いこともあるので、読みながら数える */
+export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return {};
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
   try {
-    const body = await request.json();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    const body: unknown = JSON.parse(text + decoder.decode());
     return body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   } catch {
     return {};

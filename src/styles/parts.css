@@ -969,6 +969,7 @@
     box-shadow: var(--sh-rim);
     color: var(--ink);
     text-align: left;
+    text-decoration: none;
     transition: transform var(--t-press);
   }
 
@@ -976,7 +977,7 @@
     outline-offset: 1px;
   }
 
-  button.list-row:active {
+  :is(a, button).list-row:active {
     transform: scale(0.98);
     filter: brightness(0.96);
   }

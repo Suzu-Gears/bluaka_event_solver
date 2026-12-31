@@ -14,6 +14,9 @@ import { useTask } from './settings/useTask';
 import { shortcutPageText, transferText } from '../text';
 
 type PageId = 'sync' | 'shortcut' | 'transfer' | 'update';
+/** 神名文字の記録 (別のアプリ) */
+const SHINMEI_URL = 'https://bluaka-shinmei.pages.dev/';
+
 /** 設定で開く所。index は目次 */
 export type SettingsPage = 'index' | PageId;
 
@@ -108,16 +111,12 @@ export default function SettingsSheet({ ev, page, onClose }: Props) {
         <div className="list">
           {entries.map((e) => (
             <button key={e.id} className={`list-row${e.bad ? ' bad' : ''}`} onClick={() => setPicked(e.id)}>
-              <span className="badge-host">
-                <Icon name={e.icon} size={26} />
-                {e.dot && <span className="badge-dot" aria-hidden />}
-              </span>
-              <span className="main">
-                <span className="title">{e.title}</span> <span className="sub">{e.sub}</span>
-              </span>
-              <Icon name="right" size={18} strokeWidth={3} />
+              <Row {...e} />
             </button>
           ))}
+          <a className="list-row" href={SHINMEI_URL}>
+            <Row icon="shop" title="神名文字を開く" sub="ほかのアプリ" />
+          </a>
         </div>
       </Sheet>
       {current && open && (
@@ -125,6 +124,21 @@ export default function SettingsSheet({ ev, page, onClose }: Props) {
           {current.body}
         </Sheet>
       )}
+    </>
+  );
+}
+
+function Row({ icon, title, sub, dot }: Pick<Entry, 'icon' | 'title' | 'sub' | 'dot'>) {
+  return (
+    <>
+      <span className="badge-host">
+        <Icon name={icon} size={26} />
+        {dot && <span className="badge-dot" aria-hidden />}
+      </span>
+      <span className="main">
+        <span className="title">{title}</span> <span className="sub">{sub}</span>
+      </span>
+      <Icon name="right" size={18} strokeWidth={3} />
     </>
   );
 }

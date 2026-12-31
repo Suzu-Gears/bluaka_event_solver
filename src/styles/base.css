@@ -22,6 +22,9 @@
     line-height: 1.4;
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
+    /* 長押しで見出しや表の字が選ばれ、コピーのメニューが出るのを止める。入力欄は下で戻す */
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* 地の模様。濃淡と三角を許すのは背景だけ。上が青く、下へ薄くなる */
@@ -82,6 +85,12 @@
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   button {

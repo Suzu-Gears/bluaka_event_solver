@@ -21,6 +21,9 @@ interface Props {
   ev: EventDoc;
   /** 足りないものを入れるタブへ移る。toStages なら、ステージの表まで送る */
   onGo: (tab: FixTab, toStages?: boolean) => void;
+  /** 計算の結果。ある間、結果のウィンドウを開く */
+  result: SolveOutcome | null;
+  setResult: (result: SolveOutcome | null) => void;
 }
 
 const KINDS: { value: Prefer['kind']; label: string }[] = [
@@ -32,8 +35,7 @@ const KINDS: { value: Prefer['kind']; label: string }[] = [
  * 周回計画の計算。所持数・目標・ドロップ数が変わったら、周回タブのこの場で計算し直せる。
  * 「同じ AP の中で優先するもの」は、アイテムの余りを最大化するかステージを多く回るかの排他。
  */
-export default function PlanCard({ ev, onGo }: Props) {
-  const [result, setResult] = useState<SolveOutcome | null>(null);
+export default function PlanCard({ ev, onGo, result, setResult }: Props) {
   const [solving, setSolving] = useState(false);
   const [open, setOpen] = useState(false);
   // 計算のボタン。計画ができると、黄色の「周回数を計算」が水色の「計算し直す」に入れ替わるので、

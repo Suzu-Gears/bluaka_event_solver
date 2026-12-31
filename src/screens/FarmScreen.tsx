@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { EventDoc, Stage } from '../model/types';
-import type { FixTab } from '../model/solve';
+import type { FixTab, SolveOutcome } from '../model/solve';
 import { periodEnd } from '../model/period';
 import {
   StageProgress,
@@ -43,6 +43,8 @@ export default function FarmScreen({ ev, onGo, onEditPeriod }: Props) {
   const [day, setDay] = useState<string | null>(null);
   // 計画の行に出ないステージを選ぶウィンドウ
   const [picking, setPicking] = useState(false);
+  // 計算の結果。初めて計算すると下の並びが変わって PlanCard が作り直されるので、ここで持つ
+  const [result, setResult] = useState<SolveOutcome | null>(null);
 
   const runs = useMemo(() => liveRuns(ev), [ev]);
   const progress = useMemo(() => planProgress(ev, runs), [ev, runs]);
@@ -65,7 +67,7 @@ export default function FarmScreen({ ev, onGo, onEditPeriod }: Props) {
       <div className="screen">
         <div className="farm-layout">
           <div className="farm-col">
-            <PlanCard ev={ev} onGo={onGo} />
+            <PlanCard ev={ev} onGo={onGo} result={result} setResult={setResult} />
             {shown.length > 0 && (
               <section className="section">
                 <SectionHead title="周回を記録" />
@@ -123,7 +125,7 @@ export default function FarmScreen({ ev, onGo, onEditPeriod }: Props) {
             )}
           </section>
 
-          <PlanCard ev={ev} onGo={onGo} />
+          <PlanCard ev={ev} onGo={onGo} result={result} setResult={setResult} />
         </div>
 
         <div className="farm-col">

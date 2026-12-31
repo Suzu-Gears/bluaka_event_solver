@@ -9,10 +9,10 @@ import { RunTask } from './useTask';
 import { syncText } from '../../text';
 import Phrases from '../../ui/Phrases';
 
-/** ブラウザのパスワード管理に合言葉を覚えさせるための名前 */
+/** ブラウザのパスワード管理に同期コードを覚えさせるための名前 */
 const CREDENTIAL_NAME = 'ブルアカ周回ソルバー 同期';
 
-/** ほかの端末で発行した合言葉を入れて、同期を始めるフォーム */
+/** ほかの端末で発行した同期コードを入れて、同期を始めるフォーム */
 export function JoinForm({ busy, run }: { busy: boolean; run: RunTask }) {
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
@@ -50,7 +50,7 @@ export function JoinForm({ busy, run }: { busy: boolean; run: RunTask }) {
         autoCapitalize="characters"
         spellCheck={false}
         placeholder="XXXX-XXXX-XXXX-XXXX"
-        aria-label="合言葉"
+        aria-label="同期コード"
         aria-invalid={error !== ''}
         aria-describedby={error ? errorId : undefined}
         value={input}
@@ -65,7 +65,7 @@ export function JoinForm({ busy, run }: { busy: boolean; run: RunTask }) {
         </p>
       )}
       <button className="btn btn-do btn-block" type="submit" disabled={busy || !input.trim()}>
-        この合言葉で同期
+        この同期コードで同期
       </button>
     </form>
   );
@@ -77,7 +77,7 @@ interface KeyPanelProps {
   onShow: (shown: boolean) => void;
 }
 
-/** この端末で使っている合言葉の表示・コピーと「パスワードに保存」 */
+/** この端末で使っている同期コードの表示・コピーと「パスワードに保存」 */
 export function KeyPanel({ syncKey, shown, onShow }: KeyPanelProps) {
   const [saved, setSaved] = useState(false);
   const text = formatKey(syncKey);
@@ -86,7 +86,7 @@ export function KeyPanel({ syncKey, shown, onShow }: KeyPanelProps) {
    * 「パスワードに保存」。iPhone・Android・PC で共通の手順 (実機で確認済み):
    * 送信は止めて fetch し、成功したら PasswordCredential で保存を促し (Chrome)、
    * フォームを外して history.replaceState で画面の移動を真似る (Safari と Chrome)。
-   * 送信先の /api/sync/saved は何もせず 204 を返すだけで、合言葉は送らない
+   * 送信先の /api/sync/saved は何もせず 204 を返すだけで、同期コードは送らない
    */
   const save = (e: FormEvent) => {
     e.preventDefault();
@@ -109,13 +109,13 @@ export function KeyPanel({ syncKey, shown, onShow }: KeyPanelProps) {
       type="button"
       className="icon-btn key-show"
       onClick={() => onShow(!shown)}
-      aria-label={shown ? '合言葉を隠す' : '合言葉を表示'}
+      aria-label={shown ? '同期コードを隠す' : '同期コードを表示'}
     >
       <Icon name={shown ? 'eyeOff' : 'eye'} size={22} />
     </button>
   );
   const copy = (
-    <button type="button" className="btn btn-act" onClick={() => copyText(text, '合言葉')}>
+    <button type="button" className="btn btn-act" onClick={() => copyText(text, '同期コード')}>
       <Icon name="copy" size={16} />
       コピー
     </button>
@@ -137,7 +137,7 @@ export function KeyPanel({ syncKey, shown, onShow }: KeyPanelProps) {
     );
   }
 
-  // パスワード管理に保存できるよう、合言葉を見えるパスワード欄として置く
+  // パスワード管理に保存できるよう、同期コードを見えるパスワード欄として置く
   return (
     <form className="key-panel" onSubmit={save}>
       <CredentialUsername />
@@ -151,7 +151,7 @@ export function KeyPanel({ syncKey, shown, onShow }: KeyPanelProps) {
           value={text}
           onChange={() => {}}
           spellCheck={false}
-          aria-label="合言葉"
+          aria-label="同期コード"
         />
         {show}
       </div>

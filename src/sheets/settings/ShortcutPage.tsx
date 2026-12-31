@@ -8,11 +8,11 @@ import Phrases from '../../ui/Phrases';
 
 /**
  * 配布している iPhone のショートカット (本番の /api/shortcut を呼ぶ)。
- * 合言葉は入っておらず、追加するときに「読み込み時の質問」で各自が入れる
+ * 同期コードは入っておらず、追加するときに「読み込み時の質問」で各自が入れる
  */
 const SHORTCUT_LINK = 'https://www.icloud.com/shortcuts/fa526f3940e04ffea15a908c5e76fb22';
 
-/** iPhone のショートカットの入手と、入れる合言葉のコピー。ボタンは手順の順に並べる */
+/** iPhone のショートカットの入手と、入れる同期コードのコピー。ボタンは手順の順に並べる */
 export default function ShortcutPage({ syncKey }: { syncKey: string }) {
   return (
     <div className="list">
@@ -29,9 +29,9 @@ export default function ShortcutPage({ syncKey }: { syncKey: string }) {
           ))}
         </ol>
         <div className="btn-row">
-          <button type="button" className="btn btn-act btn-block" onClick={() => copyText(formatKey(syncKey), '合言葉')}>
+          <button type="button" className="btn btn-act btn-block" onClick={() => copyText(formatKey(syncKey), '同期コード')}>
             <Icon name="copy" size={18} />
-            合言葉をコピー
+            同期コードをコピー
           </button>
           <a className="btn btn-do btn-block" href={SHORTCUT_LINK} target="_blank" rel="noopener noreferrer">
             ショートカットを開く

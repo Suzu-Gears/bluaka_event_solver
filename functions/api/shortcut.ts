@@ -7,7 +7,7 @@
  *                                                  prompts: { [menu の行]: 周回数を入れるときの説明 } }
  *   POST /api/shortcut { stage: 選んだ行, count } → { ok, text: "「夏」のステージ12を30周記録しました…", warning? }
  *
- * 認証は同期と同じ合言葉 (Authorization ヘッダー。合言葉だけでもよい)。
+ * 認証は同期と同じ同期コード (Authorization ヘッダー。同期コードだけでもよい)。
  * 記録は同期の文書に周回を 1 件足して保存する (アプリは次の同期で取り込む)。
  * ショートカットは状態が 400 台の返事を JSON として読めない (「テキストを辞書に変換できない」になる)
  * ので、エラーでも状態は 200 で返し、失敗かどうかは error の有無で判断してもらう。
@@ -24,7 +24,7 @@ const fail = (text: string) => json({ ok: false, error: text, text });
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const method = context.request.method.toUpperCase();
-  // 合言葉の確認より前に弾く (違うメソッドを合言葉の失敗として数えない)
+  // 同期コードの確認より前に弾く (違うメソッドを同期コードの失敗として数えない)
   if (method !== 'GET' && method !== 'POST') return error(405, 'method not allowed');
   try {
     return await handle(context.request, context.env, method);
@@ -41,7 +41,7 @@ async function handle(request: Request, env: Env, method: string): Promise<Respo
 
   const auth = await authorize(request, db);
   if (auth instanceof Response) {
-    // 合言葉が通らないのは、打ち間違い・別の端末での再発行・同期をやめた、のどれもありうる
+    // 同期コードが通らないのは、打ち間違い・別の端末での再発行・同期をやめた、のどれもありうる
     return fail(
       auth.status === 429 ? shortcutText.blocked : shortcutText.badKey,
     );

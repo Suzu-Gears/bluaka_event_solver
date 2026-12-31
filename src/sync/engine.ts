@@ -61,7 +61,7 @@ export function useSyncStatus(): SyncStatus {
   );
 }
 
-/** 同期する状態か。合言葉が拒否されたら、入れ直すまで自動では同期しない */
+/** 同期する状態か。同期コードが拒否されたら、入れ直すまで自動では同期しない */
 function canSync(): boolean {
   return getSyncSettings().key !== '' && status.phase !== 'unauthorized' && !rotating;
 }
@@ -72,11 +72,11 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 /** 失敗が続いた回数 (再試行の間隔を延ばすのに使う) */
 let failures = 0;
 /**
- * 合言葉を変えるたびに進める番号。通信を始めたときと違っていたら、その結果は捨てる
- * (やめた後に「同期済み」へ戻ったり、古い合言葉の 401 で新しい合言葉の同期が止まったりしないように)
+ * 同期コードを変えるたびに進める番号。通信を始めたときと違っていたら、その結果は捨てる
+ * (やめた後に「同期済み」へ戻ったり、古い同期コードの 401 で新しい同期コードの同期が止まったりしないように)
  */
 let generation = 0;
-/** 合言葉を作り直している間は同期しない (サーバーでは古い合言葉がもう使えないことがあるので) */
+/** 同期コードを作り直している間は同期しない (サーバーでは古い同期コードがもう使えないことがあるので) */
 let rotating = false;
 
 /** 実行中・予約済みの同期を無かったことにし、新しい世代の番号を返す */
@@ -89,7 +89,7 @@ function dropCurrentSync(): number {
   return ++generation;
 }
 
-/** 使う合言葉を変える。空ならこの端末での同期をやめる */
+/** 使う同期コードを変える。空ならこの端末での同期をやめる */
 function switchKey(key: string, lastSyncAt: number): void {
   dropCurrentSync();
   setSyncSettings({ key, lastSyncAt });
@@ -188,13 +188,13 @@ export function syncNow(): Promise<void> {
         phase: err.status === 401 ? 'unauthorized' : offline ? 'offline' : 'error',
         error: err.message,
       });
-      // 合言葉が拒否されたとき以外は、間隔を延ばしながら自動で再試行する (10 秒 → 最大 5 分)
+      // 同期コードが拒否されたとき以外は、間隔を延ばしながら自動で再試行する (10 秒 → 最大 5 分)
       if (err.status !== 401) {
         failures++;
         scheduleSync(Math.min(300_000, 10_000 * 2 ** (failures - 1)));
       }
     } finally {
-      // 合言葉を変えた後なら、running はもう新しい同期を指している
+      // 同期コードを変えた後なら、running はもう新しい同期を指している
       if (!stale()) running = null;
     }
   })();
@@ -251,9 +251,9 @@ export function startSyncEngine(): void {
   if (canSync()) void syncNow();
 }
 
-// ── 合言葉の操作 ───────────────────────────────────────────────────────────
+// ── 同期コードの操作 ───────────────────────────────────────────────────────────
 
-/** 合言葉を発行して同期を始める (この端末のデータを送る) */
+/** 同期コードを発行して同期を始める (この端末のデータを送る) */
 export async function startWithNewKey(invite?: string): Promise<string> {
   const key = await requestNewKey(invite);
   switchKey(key, 0);
@@ -261,13 +261,13 @@ export async function startWithNewKey(invite?: string): Promise<string> {
   return key;
 }
 
-/** 別の端末で発行した合言葉で参加する */
+/** 別の端末で発行した同期コードで参加する */
 export async function joinWithKey(key: string): Promise<void> {
   switchKey(key, 0);
   await syncNow();
 }
 
-/** 合言葉を新しくする。ほかの端末では新しい合言葉を入れ直す必要がある */
+/** 同期コードを新しくする。ほかの端末では新しい同期コードを入れ直す必要がある */
 export async function rotateSyncKey(): Promise<string> {
   const { key, lastSyncAt } = getSyncSettings();
   const gen = dropCurrentSync();
@@ -279,7 +279,7 @@ export async function rotateSyncKey(): Promise<string> {
     return next;
   } finally {
     rotating = false;
-    // 新しい合言葉で通ることを確かめる。作り直せなかったときは、止めた同期を元の合言葉で続ける
+    // 新しい同期コードで通ることを確かめる。作り直せなかったときは、止めた同期を元の同期コードで続ける
     void syncNow();
   }
 }

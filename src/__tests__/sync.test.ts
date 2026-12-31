@@ -14,7 +14,7 @@ const KEY_C = 'cccccccccccccccc';
 
 const roundTrip = (doc: AppDoc): AppDoc => normalizeDoc(JSON.parse(JSON.stringify(doc)));
 
-/** 同期 API の代わり。合言葉ごとに文書と版を持つ */
+/** 同期 API の代わり。同期コードごとに文書と版を持つ */
 class FakeServer {
   rows = new Map<string, { rev: number; doc: string }>();
   log: string[] = [];
@@ -207,7 +207,7 @@ describe('自分の変更だけを同期したとき', () => {
   });
 });
 
-describe('通信中に合言葉を変えたとき', () => {
+describe('通信中に同期コードを変えたとき', () => {
   it('同期をやめたら、後から届いた結果を捨てる', async () => {
     const d = await syncedDevice();
     const other = server.doc(KEY_A);
@@ -242,7 +242,7 @@ describe('通信中に合言葉を変えたとき', () => {
     expect(d.phase()).toBe('off');
   });
 
-  it('別の合言葉で参加したら、その合言葉で同期する', async () => {
+  it('別の同期コードで参加したら、その同期コードで同期する', async () => {
     const d = await syncedDevice();
     server.put(KEY_B, makeDoc([makeEvent('Bのイベント')]));
     const g = gate();
@@ -254,18 +254,18 @@ describe('通信中に合言葉を変えたとき', () => {
     expect(names()).toContain('Bのイベント');
     g.open();
     await old;
-    // 古い合言葉では、始めていた取得のほかに何も送らない
+    // 古い同期コードでは、始めていた取得のほかに何も送らない
     expect(server.log.filter((c) => c.endsWith(' a'))).toEqual(['GET / a']);
 
-    // 使えない合言葉なら、使えないと分かる
+    // 使えない同期コードなら、使えないと分かる
     await d.engine.joinWithKey('dddddddddddddddd');
     expect(d.phase()).toBe('unauthorized');
   });
 
-  it('作り直しの最中に古い合言葉が 401 になっても、新しい合言葉で同期が続く', async () => {
+  it('作り直しの最中に古い同期コードが 401 になっても、新しい同期コードで同期が続く', async () => {
     const d = await syncedDevice();
     const g = gate();
-    // 古い合言葉の取得は、作り直しが済んだ後に保存へ進んで 401 になる
+    // 古い同期コードの取得は、作り直しが済んだ後に保存へ進んで 401 になる
     server.hold = (call) => (call === 'GET / a' ? g.wait : undefined);
     d.actions.updateMeta({ name: '通信中に変えた' });
     const old = d.engine.syncNow();
@@ -278,7 +278,7 @@ describe('通信中に合言葉を変えたとき', () => {
     expect(Object.values(server.doc(KEY_C).events)[0].meta.name).toBe('通信中に変えた');
   });
 
-  it('作り直しの返事を待つ間は、古い合言葉で同期しない', async () => {
+  it('作り直しの返事を待つ間は、古い同期コードで同期しない', async () => {
     const d = await syncedDevice();
     const g = gate();
     server.hold = (call) => (call.includes('/rotate') ? g.wait : undefined);
@@ -298,12 +298,12 @@ describe('通信中に合言葉を変えたとき', () => {
     const rotating = d.engine.rotateSyncKey();
     d.engine.stopSync();
     g.open();
-    await expect(rotating).rejects.toThrow('新しい合言葉は適用されていません');
+    await expect(rotating).rejects.toThrow('新しい同期コードは適用されていません');
     expect(d.phase()).toBe('off');
     expect(d.client.getSyncSettings().key).toBe('');
   });
 
-  it('作り直せなかったら、元の合言葉で同期を続ける', async () => {
+  it('作り直せなかったら、元の同期コードで同期を続ける', async () => {
     const d = await syncedDevice();
     server.down = '/rotate';
     await expect(d.engine.rotateSyncKey()).rejects.toThrow('接続できませんでした');

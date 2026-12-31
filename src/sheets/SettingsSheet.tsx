@@ -81,7 +81,7 @@ export default function SettingsSheet({ ev, page, onClose }: Props) {
       body: <UpdatePage />,
     },
   ];
-  // ショートカットには合言葉が要る
+  // ショートカットには同期コードが要る
   if (status.key !== '') {
     entries.splice(1, 0, {
       id: 'shortcut',
@@ -94,7 +94,7 @@ export default function SettingsSheet({ ev, page, onClose }: Props) {
 
   function closePage() {
     setPicked(null);
-    // 開き直したときに、合言葉が見えたままにならないように
+    // 開き直したときに、同期コードが見えたままにならないように
     setKeyShown(false);
     if (page !== 'index') onClose();
   }

@@ -1,10 +1,10 @@
 /**
  * 同期 API (Cloudflare Pages Functions + D1)。認証などの共通処理は server/sync.ts。
  *
- *   POST   /api/sync/create   合言葉を発行する            → { key }
+ *   POST   /api/sync/create   同期コードを発行する            → { key }
  *   GET    /api/sync          保存されている文書を取る    → { rev, doc }
  *   PUT    /api/sync          文書を保存する { rev, doc } → { rev } / 409 { rev, doc }
- *   POST   /api/sync/rotate   合言葉を新しくする (古い合言葉は使えなくなる) → { key }
+ *   POST   /api/sync/rotate   同期コードを新しくする (古い同期コードは使えなくなる) → { key }
  *   DELETE /api/sync          保存されている文書を消す
  *
  * 保存の衝突は版番号 (rev) で検出する。版が進んでいたら 409 で今の内容を返し、
@@ -42,7 +42,7 @@ const handle: PagesFunction<Env> = async ({ request, env, params }) => {
 
   // ── パスワード保存の合図 ──
   // ブラウザは「送信 (fetch) が成功してからフォームが消えた」ことを見てパスワードの保存を提案する。
-  // 設定の「パスワードに保存」が fetch する先で、何もせず 204 を返す (合言葉は送られてこない)
+  // 設定の「パスワードに保存」が fetch する先で、何もせず 204 を返す (同期コードは送られてこない)
   if (action === 'saved' && method === 'POST') return new Response(null, { status: 204 });
 
   if (!env.DB) return error(500, 'D1 binding "DB" is not configured');
@@ -66,7 +66,7 @@ const handle: PagesFunction<Env> = async ({ request, env, params }) => {
   const auth = await authorize(request, db);
   if (auth instanceof Response) return auth;
 
-  // ── 合言葉の更新 ──
+  // ── 同期コードの更新 ──
   if (action === 'rotate' && method === 'POST') {
     const key = generateKey();
     const newHash = await keyHash(key);

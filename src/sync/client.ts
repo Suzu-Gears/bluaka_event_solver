@@ -1,6 +1,6 @@
 /**
  * 同期 API (Cloudflare Pages Functions + D1, functions/api/sync) との通信。
- * 端末は「合言葉」だけで結び付ける。合言葉は Authorization ヘッダーで送り、URL には載せない。
+ * 端末は「同期コード」だけで結び付ける。同期コードは Authorization ヘッダーで送り、URL には載せない。
  */
 import { AppDoc } from '../model/types';
 import { normalizeDoc } from '../model/normalize';
@@ -15,13 +15,13 @@ export const SYNC_ENDPOINT: string =
   (import.meta.env.VITE_SYNC_ENDPOINT as string | undefined)?.trim() || '/api/sync';
 
 export interface SyncSettings {
-  /** 合言葉 (正規化済み、ハイフン無し) */
+  /** 同期コード (正規化済み、ハイフン無し) */
   key: string;
   lastSyncAt: number;
 }
 
 /**
- * 入力された合言葉を正規化する。ハイフン・空白・大文字小文字の違いと、
+ * 入力された同期コードを正規化する。ハイフン・空白・大文字小文字の違いと、
  * o と 0、i/l と 1 の打ち間違いを許す。形式が違えば null。
  */
 export function normalizeKey(raw: string): string | null {
@@ -118,7 +118,7 @@ async function request<T>(
   return { status: response.status, data };
 }
 
-/** 新しい合言葉を発行する */
+/** 新しい同期コードを発行する */
 export async function requestNewKey(invite?: string): Promise<string> {
   const { data } = await request<{ key?: string }>('POST', '/create', null, { invite });
   const key = normalizeKey(data.key ?? '');
@@ -126,7 +126,7 @@ export async function requestNewKey(invite?: string): Promise<string> {
   return key;
 }
 
-/** 合言葉を新しくする。古い合言葉はこの時点で使えなくなる */
+/** 同期コードを新しくする。古い同期コードはこの時点で使えなくなる */
 export async function rotateKey(key: string): Promise<string> {
   const { data } = await request<{ key?: string }>('POST', '/rotate', key);
   const next = normalizeKey(data.key ?? '');

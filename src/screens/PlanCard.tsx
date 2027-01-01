@@ -38,7 +38,7 @@ const KINDS: { value: Prefer['kind']; label: string }[] = [
 export default function PlanCard({ ev, onGo, result, setResult }: Props) {
   const [solving, setSolving] = useState(false);
   const [open, setOpen] = useState(false);
-  // 計算のボタン。計画ができると、黄色の「周回数を計算」が水色の「計算し直す」に入れ替わるので、
+  // 計算のボタン。計画ができると、黄色の「周回計画を作成」が水色の「周回計画を更新」に入れ替わるので、
   // 結果のウィンドウを閉じたら今あるほうに戻す (キーボードで使うとき、フォーカスが行方不明にならないように)
   const solveRef = useRef<HTMLButtonElement>(null);
   const gainId = useId();
@@ -130,8 +130,9 @@ export default function PlanCard({ ev, onGo, result, setResult }: Props) {
             </p>
           )}
           {plan && problem && <p className="notice"><Phrases text={planText.unsolvable(problem.message)} /></p>}
+          {!plan && !problem && <p><Phrases text={planText.goal} /></p>}
           {showPrefer && preferLabel && <p className="plan-prefer">{preferLabel}</p>}
-          {plan && <p className="muted">{formatDateTime(plan.solvedAt)}に計算</p>}
+          {plan && <p className="muted">{formatDateTime(plan.solvedAt)}に更新</p>}
           {!plan && problem && <p>
               <Phrases text={problem.message} />
             </p>}
@@ -151,8 +152,8 @@ export default function PlanCard({ ev, onGo, result, setResult }: Props) {
           onClick={solve}
           disabled={solving || !!problem}
         >
-          {solving ? '計算中…' : plan ? '計算し直す' : '周回数を計算'}
-          {stale && <span className="badge-dot" role="img" aria-label="計算し直しが必要" />}
+          {solving ? '計算中…' : plan ? '周回計画を更新' : '周回計画を作成'}
+          {stale && <span className="badge-dot" role="img" aria-label="計画の更新が必要" />}
         </button>
       )}
       <div className="btn-row">
@@ -174,7 +175,7 @@ export default function PlanCard({ ev, onGo, result, setResult }: Props) {
                 disabled={solving}
                 aria-describedby={gainId}
               >
-                {solving ? '計算中…' : '計算し直す'}
+                {solving ? '計算中…' : '周回計画を更新'}
               </button>
             }
           >

@@ -95,7 +95,7 @@
     font-size: var(--fs-sm);
   }
 
-  /* 「計算し直す」の吹き出しの分を空ける */
+  /* 「周回計画を更新」の吹き出しの分を空ける */
   .btn-row:has(.balloon:not(:empty)) {
     margin-top: 20px;
   }

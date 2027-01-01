@@ -113,18 +113,18 @@ export default function EventSheet({ ev, page, onPage }: Props) {
         </div>
         <div className="btn-row">
           <button className="btn btn-act" onClick={() => afterIme(() => create('新しいイベント'))}>
-            新しく作る
+            新規作成
           </button>
           {ev && (
             <button className="btn btn-act" onClick={() => afterIme(() => create(`${ev.meta.name}のコピー`, ev))}>
-              コピーして作る
+              コピーして作成
             </button>
           )}
         </div>
         {ev && (
           <p className="help event-help">
             コピーで引き継ぐもの
-            <HelpButton title="コピーして作る" text={eventText.copyHelp} />
+            <HelpButton title="コピーして作成" text={eventText.copyHelp} />
           </p>
         )}
       </Sheet>

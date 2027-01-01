@@ -152,7 +152,7 @@ export default function App() {
           >
             <span className="tab-icon">
               <Icon name={t.icon} size={24} strokeWidth={2.2} />
-              {t.id === 'farm' && planStale && <span className="badge-dot" role="img" aria-label="計算し直しが必要" />}
+              {t.id === 'farm' && planStale && <span className="badge-dot" role="img" aria-label="計画の更新が必要" />}
             </span>
             {t.label}
           </button>

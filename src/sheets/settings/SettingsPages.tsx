@@ -110,6 +110,7 @@ function SettingsScreen({ entries, onItem }: Pick<Props, 'entries' | 'onItem'>) 
             );
           })}
         </div>
+        <p className="help settings-note">ブルーアーカイブの非公式ツールです。</p>
       </main>
     </>
   );

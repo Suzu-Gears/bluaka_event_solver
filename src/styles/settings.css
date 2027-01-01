@@ -45,6 +45,11 @@
     margin-inline: auto;
   }
 
+  .settings-note {
+    margin-top: 16px;
+    text-align: center;
+  }
+
   .settings-bar {
     gap: 12px;
     padding-left: calc(var(--safe-left) + 12px);

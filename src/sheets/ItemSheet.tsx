@@ -7,7 +7,7 @@ import Sheet from '../ui/Sheet';
 import Icon from '../ui/Icon';
 import TextInput from '../ui/TextInput';
 import Segment from '../ui/Segment';
-import ConfirmButton from '../ui/ConfirmButton';
+import ConfirmSheet from '../ui/ConfirmSheet';
 import ItemDot from '../ui/ItemDot';
 import { itemStyle } from '../ui/format';
 import { afterIme, isImeKey } from '../ui/ime';
@@ -135,6 +135,7 @@ function EditItem({ ev, id, onClose }: { ev: EventDoc; id: string | null; onClos
   // 名前を打っている間、一緒に名前を変える編成。打つ途中でほかのアイテムと同じ名前になっても
   // 巻き込まないよう、欄に入ったときに決める
   const following = useRef<string[]>([]);
+  const [deleting, setDeleting] = useState(false);
   if (!item) return null;
   // 端のボタンを disabled にすると、着いたときにフォーカスが外れるので aria-disabled にする
   const last = ev.items.length - 1;
@@ -177,17 +178,21 @@ function EditItem({ ev, id, onClose }: { ev: EventDoc; id: string | null; onClos
           </button>
         </div>
       </div>
-      {/* ドロップ数・ボーナス・交換所のリストも一緒に消えるので、2 回押しで確かめる */}
-      <ConfirmButton
-        className="btn btn-act btn-danger"
-        confirm={itemText.confirmDelete}
-        onConfirm={() => {
-          deleteItem(item.id);
-          onClose();
-        }}
-      >
+      <button className="btn btn-act btn-danger" onClick={() => setDeleting(true)}>
         このアイテムを削除
-      </ConfirmButton>
+      </button>
+      {deleting && (
+        <ConfirmSheet
+          title="アイテムを削除"
+          text={itemText.deleteConfirm(itemName(item, index))}
+          action="削除"
+          onConfirm={() => {
+            deleteItem(item.id);
+            onClose();
+          }}
+          onClose={() => setDeleting(false)}
+        />
+      )}
     </Sheet>
   );
 }

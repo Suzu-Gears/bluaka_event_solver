@@ -1,6 +1,5 @@
 import Phrases from './Phrases';
 import Sheet from './Sheet';
-import { useShownGuard } from './useShownGuard';
 
 interface Props {
   title: string;
@@ -16,7 +15,6 @@ interface Props {
 
 /** 実行してよいかを確かめるウィンドウ */
 export default function ConfirmSheet({ title, text, action, disabled, onConfirm, onClose }: Props) {
-  const ready = useShownGuard();
   const close = () => {
     if (!disabled) onClose();
   };
@@ -30,7 +28,7 @@ export default function ConfirmSheet({ title, text, action, disabled, onConfirm,
           <button className="btn btn-act" disabled={disabled} onClick={close}>
             キャンセル
           </button>
-          <button className="btn btn-do" disabled={disabled} onClick={() => ready() && onConfirm()}>
+          <button className="btn btn-do" disabled={disabled} onClick={onConfirm}>
             {action}
           </button>
         </>

@@ -31,7 +31,7 @@ export default function Settings({ ev, item, onItem }: Props) {
   const { busy, run } = useTask();
   const [keyShown, setKeyShown] = useState(false);
   const canRepair = useCanRepair();
-  const { available, offered } = useAppUpdate();
+  const { available, offered, versionNote } = useAppUpdate();
 
   // 設定を開くたびに最新の情報にする (結果のメッセージは出さない)
   const open = useSettingsOpen() || item !== null;
@@ -69,7 +69,7 @@ export default function Settings({ ev, item, onItem }: Props) {
       id: 'version',
       icon: 'farm',
       title: 'バージョン',
-      sub: __APP_VERSION__,
+      sub: versionNote,
       // 更新があるときは上に知らせが出る。出ない通常のタブでだけ、ここに印を付ける
       dot: available && !offered,
       body: <VersionPage />,

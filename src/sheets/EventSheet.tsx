@@ -8,7 +8,7 @@ import { addDays, daysBetween, formatShortDate } from '../model/time';
 import { createEvent, deleteEvent, switchEvent, updateMeta } from '../store/actions';
 import { useStore } from '../store/store';
 import Sheet from '../ui/Sheet';
-import ConfirmButton from '../ui/ConfirmButton';
+import ConfirmSheet from '../ui/ConfirmSheet';
 import DateInput from '../ui/DateInput';
 import Icon from '../ui/Icon';
 import HelpButton from '../ui/HelpButton';
@@ -153,6 +153,7 @@ interface SettingsProps {
 /** 1 つのイベントの設定 (名前と期間) と削除。表示していないイベントも、切り替えずに直せる */
 function EventSettings({ ev, nameField, byEnd, onByEnd, onClose }: SettingsProps) {
   const { id, meta } = ev;
+  const [deleting, setDeleting] = useState(false);
   const set = (patch: Partial<EventDoc['meta']>, key?: string) => updateMeta(patch, key, id);
   return (
     <Sheet open title="イベントの設定" onClose={onClose}>
@@ -212,20 +213,25 @@ function EventSettings({ ev, nameField, byEnd, onByEnd, onClose }: SettingsProps
         </div>
       )}
       <div className="event-delete">
-        <ConfirmButton
-          className="btn btn-act btn-danger"
-          confirm={eventText.confirmDelete}
-          onConfirm={() => {
-            deleteEvent(id, meta.name);
-            onClose();
-          }}
-        >
+        <button className="btn btn-act btn-danger" onClick={() => setDeleting(true)}>
           {/* 長い名前は途中を「…」にして、「を削除」まで見せる */}
           <span className="event-delete-text">
             「<span>{meta.name || NO_NAME}</span>」を削除
           </span>
-        </ConfirmButton>
+        </button>
       </div>
+      {deleting && (
+        <ConfirmSheet
+          title="イベントを削除"
+          text={eventText.deleteConfirm(meta.name || NO_NAME)}
+          action="削除"
+          onConfirm={() => {
+            deleteEvent(id, meta.name);
+            onClose();
+          }}
+          onClose={() => setDeleting(false)}
+        />
+      )}
     </Sheet>
   );
 }

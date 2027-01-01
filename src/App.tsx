@@ -124,7 +124,7 @@ export default function App() {
         </button>
       </header>
 
-      <SaveNotice synced={sync.phase === 'idle' || sync.phase === 'syncing'} onOpenUpdate={() => setSettingsItem('version')} />
+      <SaveNotice synced={sync.phase === 'idle' || sync.phase === 'syncing'} onOpenUpdate={() => (appUpdater.isPwa ? openSettings() : setSettingsItem('version'))} />
 
       {/* tabIndex は、フォーカスの戻り先が無くなったときに受けるため (ui/focus.ts) */}
       <main tabIndex={-1}>

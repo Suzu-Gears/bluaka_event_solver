@@ -18,6 +18,12 @@ interface SheetProps {
   tall?: boolean;
 }
 
+/**
+ * 開いてからこの時間 (ms) は、指やマウスで押せない。開くボタンを二度押しすると、
+ * 2 回目が後ろの幕や、確認のウィンドウの実行するボタンに当たるため
+ */
+const DOUBLE_PRESS = 400;
+
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -65,6 +71,16 @@ export default function Sheet({ open, title, onClose, children, footer, tall }: 
       // 上に別のウィンドウが残っているときは、そちらのフォーカスを奪わない
       if (wasTop) focusOr(opener);
     };
+  }, [open]);
+
+  useEffect(() => {
+    const layer = panelRef.current?.parentElement;
+    if (!open || !layer) return;
+    layer.style.pointerEvents = 'none';
+    const timer = setTimeout(() => {
+      layer.style.pointerEvents = '';
+    }, DOUBLE_PRESS);
+    return () => clearTimeout(timer);
   }, [open]);
 
   useEffect(() => (open ? followKeyboard(panelRef.current) : undefined), [open]);

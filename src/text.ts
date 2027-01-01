@@ -164,8 +164,7 @@ export const itemText = {
   /** 欄の名前 */
   short: '略称 (表の見出し。空欄の場合はアイテム名)',
   bonus: 'ドロップボーナス (倒した敵の数などは「なし」)',
-  /** 削除ボタンを 1 回押したとき */
-  confirmDelete: 'ドロップ数と交換所も削除されます。もう一度押すと削除します',
+  deleteConfirm: (name: string) => [`「${name}」を削除します。`, 'ドロップ数と交換所も削除されます。'],
 };
 
 export const formationText = {
@@ -241,8 +240,7 @@ export const eventText = {
     },
     { head: '引き継がないもの', list: ['所持数', 'ボーナスの増加分', '周回計画と優先条件', '周回記録'] },
   ] satisfies HelpText,
-  /** 削除ボタンを 1 回押したとき */
-  confirmDelete: 'もう一度押すと削除します',
+  deleteConfirm: (name: string) => [`「${name}」を削除します。`, '周回の記録も削除されます。'],
 };
 
 /** イベントデータの共有 */

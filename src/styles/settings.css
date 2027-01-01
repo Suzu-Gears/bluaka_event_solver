@@ -40,11 +40,6 @@
     margin-left: auto;
   }
 
-  /* 「更新を確認」の結果。行の中は狭いので、下に全幅で出す */
-  .update-note {
-    padding-inline: 4px;
-  }
-
   .settings-screen > :is(.list, .update-card) {
     max-width: 720px;
     margin-inline: auto;

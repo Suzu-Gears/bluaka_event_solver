@@ -51,38 +51,51 @@
 
   .target-edit .k {
     flex: none;
-    color: inherit;
     font-size: var(--fs-body);
   }
 
+  /* 横に長い欄なので、紺の板ではなく、ほかの入力欄 (.text-input) と同じ白地に細い線。
+     見た目は 40px、押せる範囲は 44px */
   .target-cell {
-    --h: 44px;
-    --r: var(--r-seg);
-    /* 目標が未設定でも、打てる欄だと分かるようにする */
-    --face: var(--cell);
+    --gap-t: 2px;
+    --gap-b: 2px;
+    --face: var(--field);
+    --r: var(--r-field);
 
-    width: 100%;
     margin: 0;
     padding-inline: 12px 8px;
+    color: var(--ink);
   }
 
-  .target-cell .num-input {
-    color: inherit;
-    font-size: var(--fs-md);
-  }
-
-  /* 目標の欄 (明るい面) と見分けられるよう、現在の欄は濃い面にする */
-  .target-held {
-    --face: var(--value);
-    --edge: transparent;
-
-    color: var(--value-ink);
+  .target-cell::after {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
   }
 
   .target-cell:focus-within {
-    --face: var(--sel);
+    --face: var(--field);
 
-    color: var(--sel-ink);
+    color: var(--ink);
+  }
+
+  .target-cell:focus-within::after {
+    box-shadow: inset 0 0 0 2px var(--focus-in);
+  }
+
+  .target-cell .k {
+    color: var(--muted);
+  }
+
+  .target-cell .num-input {
+    font-size: var(--fs-md);
+  }
+
+  .target-cell .num-input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+
+  .target-cell .num-input::selection {
+    background: var(--accent-soft);
   }
 
   /* 交換所の合計で決まる目標。打てる欄と、見出しも数字も同じ位置に置く */

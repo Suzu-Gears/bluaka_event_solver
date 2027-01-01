@@ -12,6 +12,13 @@
       calc(var(--safe-left) + 16px);
   }
 
+  /* スマホの横向き。中身の見える高さを広げる */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .sheet-layer {
+      padding-block: calc(var(--safe-top) + 8px) calc(var(--safe-bottom) + 8px);
+    }
+  }
+
   /* キーボードが出ているあいだ (位置と高さは Sheet.tsx が入れる) */
   .sheet-short {
     bottom: auto;

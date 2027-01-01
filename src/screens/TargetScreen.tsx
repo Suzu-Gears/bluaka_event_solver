@@ -106,7 +106,7 @@ export default function TargetScreen({ ev }: Props) {
                   <Bar ratio={held / target} first={Math.max(0, Math.min(item.held, held)) / target} />
                 )}
                 <div className="target-edit">
-                  <label className="cell target-cell target-held" data-long={isLong(held)}>
+                  <label className="cell target-cell" data-long={isLong(held)}>
                     <span className="k">現在</span>
                     <NumInput
                       value={held}

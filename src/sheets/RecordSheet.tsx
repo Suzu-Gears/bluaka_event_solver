@@ -33,8 +33,7 @@ const MODES: { value: Mode; label: string }[] = [
 const focusWindow = (from: HTMLElement) =>
   from.closest<HTMLElement>('[role=dialog]')?.focus({ preventScroll: true });
 
-/** 続けて足すボタン (1 周は ＋、残り全部は MAX) */
-const QUICK = [5, 10, 20, 50];
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
 
 /**
  * 周回の記録。ゲームの掃討と同じ MIN − 数字 ＋ MAX で入れる (MAX は残り全部)。
@@ -92,7 +91,6 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
 
   const press = (d: string) => setText((t) => (t === '0' ? d : (t + d).slice(0, 5)));
   const backspace = () => setText((t) => t.slice(0, -1));
-  const add = (n: number) => setText(String(Math.min(99999, shown + n)));
   // 周回した数で入れた値を、残りの数として引き継がない
   const changeMode = (m: Mode) => {
     setText('');
@@ -150,7 +148,7 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
 
   const submitButton = (
     <button
-      className="btn btn-primary record-submit"
+      className="btn btn-do record-submit"
       onClick={submit}
       disabled={!canSubmit}
       aria-describedby={row ? changeId : undefined}
@@ -209,31 +207,26 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
         {fmt(shown)}
       </Stepper>
 
-      <div>
-        {mode === 'done' && (
-          <div className="quick">
-            {QUICK.map((n) => (
-              <button key={n} onClick={() => add(n)}>
-                +{n}
+      <div className="keypad">
+        {KEYS.map((d) => {
+          if (d === 'C')
+            return (
+              <button key={d} className="key-clear" onClick={() => setText('')} aria-label="入力を消す">
+                C
               </button>
-            ))}
-          </div>
-        )}
-
-        <div className="keypad">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+            );
+          if (d === '⌫')
+            return (
+              <button key={d} className="key-clear" onClick={backspace} aria-label="1文字消す">
+                <Icon name="backspace" size={26} />
+              </button>
+            );
+          return (
             <button key={d} onClick={() => press(d)}>
               {d}
             </button>
-          ))}
-          <button className="fn" onClick={() => setText('')} aria-label="入力を消す">
-            消す
-          </button>
-          <button onClick={() => press('0')}>0</button>
-          <button className="fn" onClick={backspace} aria-label="1文字消す">
-            <Icon name="backspace" size={26} />
-          </button>
-        </div>
+          );
+        })}
       </div>
 
       {/* 前の日に記録し忘れた分は、その日の記録として入れる。選ぶ欄は見せずに、行の全体に重ねる */}

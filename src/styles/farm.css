@@ -432,60 +432,49 @@
     padding-top: 12px;
   }
 
+  /* 黄は消すキーに使うので、決め手のボタンは水色にする。大きさは黄のボタンと同じ */
+  .record-submit {
+    --h: var(--h-lg);
+
+    padding-inline: 16px;
+    font-size: var(--fs-xl);
+  }
+
   /* 押せないときの案内は長いので、1 行に入る大きさにする */
   .record-submit:disabled {
     font-size: var(--fs-md);
   }
 
-  .quick,
+  /* ── テンキー ── 電卓のように、数字は白、消すキーは黄で見分ける */
   .keypad {
     display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 7px 5px;
     padding-inline: 5px;
   }
 
-  .quick {
-    grid-template-columns: repeat(4, 1fr);
-    margin-bottom: 12px;
-  }
-
-  .keypad {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  :is(.quick, .keypad) > button {
-    --face: var(--key);
-    --r: var(--r-plain);
+  .keypad > button {
+    --h: var(--h-md);
+    --face: var(--step);
+    --r: var(--r-key);
     --sh: var(--sh-line);
 
     display: grid;
     place-items: center;
     min-height: var(--h);
     color: var(--ink);
+    font-size: var(--fs-xl);
     transition: transform var(--t-press);
   }
 
-  .quick > button {
-    --h: var(--h-sm);
-    --face: var(--pale);
-    --r: var(--r-btn);
+  .keypad > .key-clear {
+    --face: var(--go);
     --sh: var(--sh-btn);
 
-    color: var(--pale-ink);
-    font-size: var(--fs-md);
+    color: var(--go-ink);
   }
 
-  .keypad > button {
-    --h: var(--h-md);
-
-    font-size: var(--fs-xl);
-  }
-
-  .keypad > button.fn {
-    font-size: var(--fs-md);
-  }
-
-  :is(.quick, .keypad) > button:active:not(:disabled) {
+  .keypad > button:active {
     transform: scale(0.95);
   }
 
@@ -495,24 +484,14 @@
       --h: 44px;
     }
 
-    .keypad,
-    .quick {
+    .keypad {
       row-gap: 6px;
     }
   }
 
   @media (max-height: 600px) {
-    .keypad > button {
-      --h: 40px;
-    }
-
-    .keypad,
-    .quick {
+    .keypad {
       row-gap: 5px;
-    }
-
-    .quick {
-      margin-bottom: 7px;
     }
 
     .record-now {
@@ -537,10 +516,55 @@
     }
   }
 
-  /* 横向きなど、詰めても本文がスクロールする高さ。吹き出しが本文に重ならないようにする */
+  /* 詰めても本文がスクロールする高さ。吹き出しが本文に重ならないようにする */
   @media (max-height: 540px) {
     .sheet-foot:has(> .balloon-host) {
       padding-top: 18px;
+    }
+  }
+
+  /* スマホの横向き。縦に積むとテンキーが隠れるので、右の列に置く。
+     決め手のボタンも左の列に並べるため、本文の箱は無いものとして扱い、ウィンドウごとスクロールさせる */
+  @media (max-height: 540px) and (min-width: 540px) {
+    .sheet:has(.keypad) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+      gap: 4px 12px;
+      max-width: 720px;
+      padding-bottom: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .sheet:has(.keypad) > :is(.sheet-head, .sheet-note) {
+      grid-column: 1 / -1;
+    }
+
+    .sheet:has(.keypad) > .sheet-head {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    .sheet-body:has(.keypad) {
+      display: contents;
+    }
+
+    .sheet-body:has(.keypad) > *,
+    .sheet-body:has(.keypad) + .sheet-foot {
+      grid-column: 1;
+      margin: 0 0 0 12px;
+    }
+
+    .sheet-body > .keypad {
+      grid-area: 3 / 2 / span 5;
+      align-content: center;
+      margin: 0 12px 0 0;
+    }
+
+    .sheet-body:has(.keypad) + .sheet-foot {
+      padding: 14px 0 0;
     }
   }
 

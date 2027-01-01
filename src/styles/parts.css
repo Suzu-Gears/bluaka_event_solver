@@ -3,14 +3,14 @@
  */
 @layer parts {
   /* ── 平行四辺形の土台 ──
-     土台 (::before) だけを傾け、字と絵は傾けない。地は単色だけ。
-       --face 地の色 / --h 高さ (左右のはみ出しを箱の中へ収める) / --r 角丸 / --sh 影 */
-  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .quick > button, .stage-pick) {
+     土台 (::before) だけを傾け、字と絵は傾けない。
+       --face 地の色 / --tri 端に重ねる三角の面 / --h 高さ (左右のはみ出しを箱の中へ収める) / --r 角丸 / --sh 影 */
+  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .stage-pick) {
     position: relative;
     isolation: isolate;
   }
 
-  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .quick > button, .stage-pick)::before {
+  :is(.btn, .chip, .seg > button, .step > *, .section-head, .tag, .keypad > button, .stage-pick)::before {
     content: '';
     position: absolute;
     inset: 0 calc(var(--h, 0px) * var(--skew-inset));
@@ -18,17 +18,21 @@
     transform: skewX(var(--skew));
     border-radius: var(--r, 0);
     background-color: var(--face, transparent);
+    background-image: var(--tri, none);
+    background-position: right top, left top;
+    background-size: auto 100%;
+    background-repeat: no-repeat;
     box-shadow: var(--sh, none);
     pointer-events: none;
   }
 
   /* 輪も土台と一緒に傾ける */
-  :is(.btn, .chip, .seg > button, .step > button, .keypad > button, .quick > button):focus-visible {
+  :is(.btn, .chip, .seg > button, .step > button, .keypad > button):focus-visible {
     outline: none;
     z-index: 1;
   }
 
-  :is(.btn, .chip, .seg > button, .step > button, .keypad > button, .quick > button):focus-visible::before {
+  :is(.btn, .chip, .seg > button, .step > button, .keypad > button):focus-visible::before {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
@@ -64,21 +68,20 @@
 
   /* ── 置き場所 ── 白い面の上では、白いボタンに縁を付け、切り替えの面を濃くする */
   :is(.panel, .list-row, .notice, .sheet-body, .sheet-foot) {
-    --plain: var(--key);
+    --plain: var(--step);
     --plain-ink: var(--on-panel-ink);
     --plain-sh: var(--sh-line);
     --seg: var(--on-panel-seg);
-    --step-sh: var(--sh-line-soft);
+    --step-sh: var(--sh-line);
   }
 
   /* ── ボタン ── 大きさは btn (44px) / btn-md (52px) / btn-primary (60px)。
-     btn = 白・小さい角丸 (絞り込み・並べ替え・一括選択・前後の移動)。
-     押すと何かが起きるものは角丸を大きくし、色で強さを分ける:
+     角丸はどの色も同じで、色で強さを分ける。btn = 白 (表示の切り替え・一括選択・前後の移動) /
      btn-act = 淡い水色 (補助) / btn-do = 水色 (入る・実行・確定) / btn-primary = 黄 (決め手、1 画面に 1 つ) */
   .btn {
     --h: var(--h-sm);
     --face: var(--plain);
-    --r: var(--r-plain);
+    --r: var(--r-btn);
     --sh: var(--plain-sh);
 
     display: inline-flex;
@@ -110,7 +113,6 @@
   }
 
   :is(.btn-act, .btn-do, .btn-primary) {
-    --r: var(--r-btn);
     --sh: var(--sh-btn);
   }
 
@@ -122,12 +124,14 @@
 
   .btn-do {
     --face: var(--do);
+    --tri: var(--do-tri);
 
     color: var(--do-ink);
   }
 
   .btn-primary {
     --face: var(--go);
+    --tri: var(--go-tri);
 
     color: var(--go-ink);
   }
@@ -142,6 +146,7 @@
 
   .btn:is(:disabled, [aria-disabled='true']) {
     --face: var(--off);
+    --tri: none;
 
     color: var(--off-ink);
   }
@@ -761,13 +766,12 @@
     flex: 1;
   }
 
-  /* ── 数字を打つ欄 (.cell) ── ステージの表と、目標の「現在・目標」。中に NumInput を置く label。
-     --h 高さ / --face 面 / --edge 縁。--d は、傾きで左右にずれる幅 */
+  /* ── 数字を打つ欄 (.cell) ── ステージの表や交換数など。中に NumInput を置く label。
+     押すボタン (平行四辺形) と見分けられるよう、四角い紺の板にする。0 と未設定は淡い板。
+     --h 高さ / --face 面 / --r 角丸 */
   .cell {
     --h: 40px;
-    --d: calc(var(--h) * var(--skew-inset) * 2);
-    --face: var(--cell);
-    --edge: var(--cell-line);
+    --face: var(--value);
     --r: var(--r-plain);
 
     position: relative;
@@ -775,27 +779,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: calc(100% - 2px + var(--d));
+    width: 100%;
     height: calc(var(--h) + var(--gap-t, 0px) + var(--gap-b, 0px));
-    margin: 0 0 2px calc(1px - var(--d) / 2);
-    padding: var(--gap-t, 0px) calc(var(--d) / 2) var(--gap-b, 0px);
-    color: var(--ink);
+    margin: 0 0 2px;
+    padding: var(--gap-t, 0px) 0 var(--gap-b, 0px);
+    color: var(--value-ink);
     font-size: var(--fs-sm);
     font-variant-numeric: tabular-nums;
     cursor: text;
   }
 
-  /* 土台 (::after) だけを傾ける (::before は増加分の「+」に使う)。
-     面だけでは地と見分けにくいので、ほかの入力欄と同じように線で囲む */
+  /* 板は ::after に描く (::before は増加分の「+」に使う) */
   .cell::after {
     content: '';
     position: absolute;
-    inset: var(--gap-t, 0px) calc(var(--d) / 2) var(--gap-b, 0px);
+    inset: var(--gap-t, 0px) 0 var(--gap-b, 0px);
     z-index: -1;
-    transform: skewX(var(--skew));
     border-radius: var(--r);
     background: var(--face);
-    box-shadow: inset 0 0 0 1px var(--edge);
     pointer-events: none;
   }
 
@@ -809,24 +810,30 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
+    color: inherit;
     font-size: var(--fs-sm);
+  }
+
+  .cell .num-input::placeholder {
+    color: inherit;
   }
 
   /* :where で弱くする (空の欄にフォーカスしたとき、下の濃い面を打ち消さないように) */
   .cell:where(:has(.num-input:placeholder-shown)) {
     --face: var(--cell-empty);
+
+    color: var(--muted);
   }
 
-  /* 入力中の欄は、数字の入力の値と同じ濃い面に白い字 */
+  /* 入力中の欄は、もう一段濃い面にして水色の線で囲む */
   .cell:focus-within {
-    --face: var(--value);
-    --edge: transparent;
+    --face: var(--sel);
 
-    color: var(--value-ink);
+    color: var(--sel-ink);
   }
 
-  .cell:focus-within .num-input {
-    color: inherit;
+  .cell:focus-within::after {
+    box-shadow: inset 0 0 0 2px var(--do);
   }
 
   .cell:focus-within .num-input::placeholder {
@@ -934,6 +941,7 @@
 
   .chip-add {
     --face: var(--do);
+    --tri: var(--do-tri);
     --r: var(--r-btn);
     --sh: var(--sh-btn);
 

@@ -139,17 +139,25 @@
     white-space: nowrap;
   }
 
-  /* 番号の帯。上のバーの下に残っているとき、下をくぐる行が線で切れて見えないよう、下端をぼかす */
+  /* 番号の帯。下をくぐる行との境は細い線にする (ぼかすと、濃い色の欄が黒い影のように見える) */
   .scroll-frame:has(.stage-grid) > .scroll-head {
-    background: linear-gradient(to top, transparent, var(--panel) 8px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .scroll-head:has(.stage-grid) + .table-wrap {
+    padding-top: 4px;
+  }
+
+  /* 横の端も、同じ理由でぼかす幅を狭くする */
+  .scroll-frame:has(.stage-grid)::before,
+  .scroll-frame:has(.stage-grid)::after,
+  .scroll-head:has(.stage-grid)::before,
+  .scroll-head:has(.stage-grid)::after {
+    width: 6px;
   }
 
   .scroll-head .stage-grid th {
     padding-block: 6px 8px;
-  }
-
-  .scroll-head .stage-grid .col-head {
-    background: linear-gradient(to top, transparent, var(--panel) 8px);
   }
 
   /* 読み上げ用の番号。字を切り取る箱がスクロールの箱の外へ出ないよう、relative にする */
@@ -248,7 +256,7 @@
     container-type: inline-size;
   }
 
-  /* 欄。傾きのはみ出しも幅の中に収める */
+  /* 欄 */
   :is(.stage-grid, .legend) .cell {
     width: calc(100% - var(--gap-x, 5px));
     margin: 0 auto;
@@ -282,12 +290,12 @@
   }
 
   /* ボーナスの増加分: 「+」と数字を並べて中央に。まだ上がるときは右に「→◯」。
-     ふだんはクリアで入るので、枠を付けず薄い面にする。
+     ふだんはクリアで入るので、基礎より淡い面にする。
      入力欄は数字の桁数ぶん (--len、画面側で渡す) の幅だけにする */
   .cell-add {
-    --face: var(--cell-empty);
-    --edge: transparent;
+    --face: var(--cell-add);
 
+    color: var(--ink);
     font-size: 15px;
   }
 
@@ -297,7 +305,9 @@
   }
 
   .cell.cell-add:focus-within {
-    --face: var(--value);
+    --face: var(--sel);
+
+    color: var(--sel-ink);
   }
 
   .cell-add::before {

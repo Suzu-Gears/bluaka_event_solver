@@ -3,16 +3,19 @@
  * 値はゲームの画面写真 14 枚を測って決めたもの (タイトルコールクイズと同じ)。
  * ゲームにダークの画面は無いので、端末がダークでも明るいまま。
  *
- *   - 平行四辺形は 10°。濃淡は付けず単色で塗る (濃淡と三角は背景だけ)
+ *   - 平行四辺形は 10°。単色で塗る。黄と水色のボタンだけは、ゲームと同じく端に三角の面を重ねる (--do-tri・--go-tri)
  *   - 黄 = 先へ進む決め手 (1 画面に 1 つ) / 水色 = 入る・実行・確定 / 淡い水色 = 補助の動作 /
  *     白 = 選ぶもの・キー・絞り込みや並べ替え / 濃い紺 = 選択中 / 紺 = 見出し
- *   - 角丸は役割で分ける。押すと何かが起きるボタン (黄・水色・淡い水色) は大きく (--r-btn)、
- *     絞り込み・並べ替え・一括選択・前後の移動など、見え方や選び方を変えるだけの白いボタンは小さく (--r-plain)
+ *     テンキーの消すキーだけは、電卓のように黄にする (小さいので三角の面は重ねない)
+ *   - 角丸は役割で分ける。ボタンはどの色も同じ大きさ (--r-btn)、キーは少し小さく (--r-key)、
+ *     絞り込み・並べ替え・選択肢は小さく (--r-plain)
+ *   - 数字を打つ欄は四角。押すボタンと間違えないよう、傾けず、影も付けない。
+ *     小さい欄は紺の板 (.cell)、横に長い欄は白地に細い線 (.text-input など)
  *   - 字の太さは 1 つだけ。強調は大きさと色で付ける (縁取るのは、棒に重ねる数字だけ)
  *   - 下へずらす影は、平行四辺形と、画面の端まで続く帯だけ。角丸の長方形は、四辺とも同じ細い線 (--sh-rim) で囲む
  *   - 白い面 (.panel・.list-row) は背景に直接置き、灰色の台には載せない。カード・ウィンドウの地は純白
  *   - ピンクはイベントPt だけの色
- *   - 平行四辺形は、押せる物・打てる物・見出し・札・バーに使う。見せるだけの数字 (.facts) には使わない
+ *   - 平行四辺形は、押せる物・見出し・札・バーに使う。見せるだけの数字 (.facts) には使わない
  *   - 押せるものは 44px 以上、字は 14px 以上 (表の中の注記だけ 12px)
  */
 @layer tokens {
@@ -62,8 +65,13 @@
     /* 面の役割 (地と、その上の字) */
     --go: #f4ea4c;
     --go-ink: #492214;
-    --do: #77ddff;
+    /* 右下と左上の三角の面 */
+    --go-tri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath fill='%23ffd02e' fill-opacity='.3' d='M70 60 96 0h24v60z'/%3E%3Cpath fill='%23ffd02e' fill-opacity='.25' d='M70 60 44 100h42z'/%3E%3Cpath fill='%23ffcb2e' fill-opacity='.9' d='M70 60h50v40H92z'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath fill='%23ffd02e' fill-opacity='.8' d='M0 0h34L18 34 0 22z'/%3E%3Cpath fill='%23ffd02e' fill-opacity='.3' d='M34 0h30L44 42 18 34z'/%3E%3Cpath fill='%23ffd02e' fill-opacity='.3' d='M0 22 18 34 0 70z'/%3E%3C/svg%3E");
+    --do: #8de4ff;
     --do-ink: #2d4562;
+    /* 右端の三角の面 */
+    --do-tri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath fill='%2369d0ff' fill-opacity='.4' d='M58 67 92 0h28v67z'/%3E%3Cpath fill='%2369d0ff' fill-opacity='.35' d='M58 67 18 100h58z'/%3E%3Cpath fill='%2369d0ff' fill-opacity='.95' d='M58 67h62v33H76z'/%3E%3C/svg%3E");
     --pale: #daeef6;
     --pale-ink: #2d4562;
     --key: #ffffff;
@@ -94,11 +102,10 @@
     --step-off: #cdcecf;
     --step-off-ink: #828282;
 
-    /* 表と目標の、数字を打つ欄 */
-    --cell: #e1eef3;
-    --cell-empty: #eff5f7;
+    /* 表や交換数の、数字を打つ欄 (.cell)。紺の板 (--value) 以外の面 */
+    --cell-empty: #dfe8ed;
+    --cell-add: #eff5f7;
     --cell-up: #bdeeff;
-    --cell-line: #6b7f90;
 
     /* 見出し */
     --head: #304f72;
@@ -177,8 +184,7 @@
     --sh-btn: 0 2px 3px rgba(0, 0, 0, 0.28);
     --sh-plain: 0 3px 2px rgba(0, 0, 0, 0.16);
     /* 白い面の上の白いボタン。地に溶けないように縁を付ける */
-    --sh-line: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 3px 2px rgba(0, 0, 0, 0.14);
-    --sh-line-soft: 0 0 0 1px rgba(45, 69, 98, 0.16), 0 3px 2px rgba(0, 0, 0, 0.14);
+    --sh-line: 0 0 0 1px rgba(45, 69, 98, 0.16), 0 3px 2px rgba(0, 0, 0, 0.14);
     --sh-rim: 0 0 0 1px rgba(45, 69, 98, 0.2);
     --sh-win: 0 0 10px rgba(0, 0, 0, 0.35);
     /* 吹き出しの縁。しっぽまで囲むので filter に使う */
@@ -229,6 +235,13 @@
   @media (max-width: 359px) {
     :root {
       --gutter: 12px;
+    }
+  }
+
+  /* スマホの横向き。下のタブを低くする (絵と字を横に並べる。shell.css) */
+  @media (max-width: 999px) and (max-height: 540px) and (orientation: landscape) {
+    :root {
+      --tabbar-h: 44px;
     }
   }
 

@@ -1,7 +1,7 @@
 Font: Aomaru
 Version: 0.100
 Author of the modifications: Suzu-Gears
-Based on: TeX Gyre Heros Regular 2.004 (see LICENSE)
+Based on: TeX Gyre Heros Regular 2.004 (see LICENSE-Aomaru.txt)
 License: GUST Font License 1.0 (LaTeX Project Public License 1.3c or later)
 
 Font names to be changed in modified versions:
@@ -25,7 +25,7 @@ Files whose names need not be changed:
   docs/sample.png
   package.json
   README.md
-  LICENSE
+  LICENSE-Aomaru.txt
 
 Not part of this font:
   Aomaru JP, a separate font in the same repository (see LICENSE-AomaruJP.txt)

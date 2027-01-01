@@ -120,7 +120,7 @@ def main() -> None:
 
     shutil.rmtree(BLOCKS_DIR, ignore_errors=True)
     BLOCKS_DIR.mkdir(parents=True)
-    shutil.copy(AOMARU / 'LICENSE', BLOCKS_DIR / 'LICENSE-Aomaru.txt')
+    shutil.copy(AOMARU / 'LICENSE-Aomaru.txt', BLOCKS_DIR)
     shutil.copy(AOMARU / 'LICENSE-AomaruJP.txt', BLOCKS_DIR)
     shutil.copy(AOMARU / 'MANIFEST-Aomaru.txt', BLOCKS_DIR)
 

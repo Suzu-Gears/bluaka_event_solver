@@ -1,5 +1,6 @@
 Aomaru
 Modifications Copyright 2026 Suzu-Gears
+https://github.com/Suzu-Gears/aomaru (the complete, unmodified copy of Aomaru)
 
 Aomaru is a modified version of TeX Gyre Heros Regular 2.004.
 Copyright 2006, 2009 for TeX Gyre extensions by B. Jackowski and J.M. Nowacki

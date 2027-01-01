@@ -1,6 +1,6 @@
 Aomaru JP
 Copyright 2010 The Kosugi Maru Project Authors (https://github.com/googlefonts/kosugi-maru)
-Modifications Copyright 2026 Suzu-Gears
+Modifications Copyright 2026 Suzu-Gears (https://github.com/Suzu-Gears/aomaru)
 
 Aomaru JP is a modified version of Kosugi Maru Regular 4.002, released under the
 Apache License, Version 2.0 (full text below). This applies to these files:
@@ -16,7 +16,9 @@ Changes from the original (2026-12-31):
   - larger kana, without changing their advance widths
   - slanted voicing marks (dakuten)
   - new vertical metrics
-  - no OpenType features (no glyphs for vertical writing)
+  - no OpenType features and no metrics for vertical writing
+  - removed characters without outlines (two control characters and U+00B2,
+    U+00B3, U+00B5)
   - for the web, split into WOFF2 files of up to 512 code points each
 
 The authors of Kosugi Maru do not maintain or support Aomaru JP.

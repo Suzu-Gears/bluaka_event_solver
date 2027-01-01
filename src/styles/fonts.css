@@ -5,371 +5,371 @@
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-0000-9f362ac6.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-0000-de546a65.woff2') format('woff2');
   unicode-range: U+0-9, U+B-1FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-0200-82b21d1c.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-0200-2e233f34.woff2') format('woff2');
   unicode-range: U+200-3FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-0400-7e7d8ac9.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-0400-2826589a.woff2') format('woff2');
   unicode-range: U+400-5FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-2000-6a9b0409.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-2000-c6e11403.woff2') format('woff2');
   unicode-range: U+2000-2010, U+2015-2021, U+2023-2039, U+203B-21FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-2200-9cfdf0d7.woff2') format('woff2');
-  unicode-range: U+2200-2211, U+2213-23FF;
+  src: url('/fonts/aomaru-jp-2200-5293ae59.woff2') format('woff2');
+  unicode-range: U+2200-2211, U+2213-232A, U+232C-23FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-2400-4c9f04e3.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-2400-04205722.woff2') format('woff2');
   unicode-range: U+2400-25FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-2600-3a108721.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-2600-55c682eb.woff2') format('woff2');
   unicode-range: U+2600-27FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-3000-21ed2cec.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-3000-5f0e7d4e.woff2') format('woff2');
   unicode-range: U+3000-31FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-3200-36bdad67.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-3200-63f2cc16.woff2') format('woff2');
   unicode-range: U+3200-33FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-4e00-a0b44e05.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-4e00-a40cfa47.woff2') format('woff2');
   unicode-range: U+4E00-4FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5000-5774efd2.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5000-0f432ce9.woff2') format('woff2');
   unicode-range: U+5000-51FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5200-9b65df34.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5200-ce92122c.woff2') format('woff2');
   unicode-range: U+5200-53FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5400-df26a46f.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5400-17cb14fb.woff2') format('woff2');
   unicode-range: U+5400-55FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5600-015c5d79.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5600-c7ea592f.woff2') format('woff2');
   unicode-range: U+5600-57FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5800-bc3ffa46.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5800-12903c52.woff2') format('woff2');
   unicode-range: U+5800-59FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5a00-67006b19.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5a00-1fc9a6bf.woff2') format('woff2');
   unicode-range: U+5A00-5BFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5c00-844e4cfb.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5c00-5f7a5d35.woff2') format('woff2');
   unicode-range: U+5C00-5DFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-5e00-860f555e.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-5e00-6821da6d.woff2') format('woff2');
   unicode-range: U+5E00-5FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6000-7465f045.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6000-11cbfc35.woff2') format('woff2');
   unicode-range: U+6000-61FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6200-193a437b.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6200-c16f3548.woff2') format('woff2');
   unicode-range: U+6200-63FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6400-10e99377.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6400-9f6aa90a.woff2') format('woff2');
   unicode-range: U+6400-65FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6600-b8df3cfb.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6600-71e7b2ed.woff2') format('woff2');
   unicode-range: U+6600-67FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6800-53fc3ad4.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6800-aa8c8ff6.woff2') format('woff2');
   unicode-range: U+6800-69FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6a00-2625f5fe.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6a00-00a26649.woff2') format('woff2');
   unicode-range: U+6A00-6BFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6c00-195ac3d1.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6c00-497d60e1.woff2') format('woff2');
   unicode-range: U+6C00-6DFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-6e00-9e6ed7c7.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-6e00-666ffc52.woff2') format('woff2');
   unicode-range: U+6E00-6FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7000-794542af.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7000-789a26d1.woff2') format('woff2');
   unicode-range: U+7000-71FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7200-8c754c41.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7200-3dde0557.woff2') format('woff2');
   unicode-range: U+7200-73FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7400-a5f59d57.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7400-20279481.woff2') format('woff2');
   unicode-range: U+7400-75FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7600-fbfd473d.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7600-e57d579b.woff2') format('woff2');
   unicode-range: U+7600-77FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7800-b5947947.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7800-23aeddfb.woff2') format('woff2');
   unicode-range: U+7800-79FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7a00-77c20ba1.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7a00-ee3a272f.woff2') format('woff2');
   unicode-range: U+7A00-7BFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7c00-efaaaeda.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7c00-5bc6f535.woff2') format('woff2');
   unicode-range: U+7C00-7DFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-7e00-acd147e3.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-7e00-9a560d6e.woff2') format('woff2');
   unicode-range: U+7E00-7FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8000-6f48b72f.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8000-854d7a5d.woff2') format('woff2');
   unicode-range: U+8000-81FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8200-73932164.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8200-f67c4aff.woff2') format('woff2');
   unicode-range: U+8200-83FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8400-3b2ed628.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8400-a14bf392.woff2') format('woff2');
   unicode-range: U+8400-85FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8600-a55a483c.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8600-415c7580.woff2') format('woff2');
   unicode-range: U+8600-87FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8800-091409cf.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8800-aa691b1d.woff2') format('woff2');
   unicode-range: U+8800-89FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8a00-bca494dc.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8a00-f7b68fbd.woff2') format('woff2');
   unicode-range: U+8A00-8BFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8c00-d4f36ebf.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8c00-249f1056.woff2') format('woff2');
   unicode-range: U+8C00-8DFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-8e00-4d327eba.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-8e00-d5dfff1f.woff2') format('woff2');
   unicode-range: U+8E00-8FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9000-d91184ad.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9000-a6dd9d5d.woff2') format('woff2');
   unicode-range: U+9000-91FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9200-5c04501f.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9200-045dc699.woff2') format('woff2');
   unicode-range: U+9200-93FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9400-9a9f64de.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9400-77851f98.woff2') format('woff2');
   unicode-range: U+9400-95FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9600-3ffd44b1.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9600-5e8a2767.woff2') format('woff2');
   unicode-range: U+9600-97FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9800-4a20d97f.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9800-ba0b8d07.woff2') format('woff2');
   unicode-range: U+9800-99FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9a00-a90e3d57.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9a00-342d16ae.woff2') format('woff2');
   unicode-range: U+9A00-9BFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9c00-c0babcfb.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9c00-8e22ee04.woff2') format('woff2');
   unicode-range: U+9C00-9DFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-9e00-f4ca3f6f.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-9e00-f1e9edc7.woff2') format('woff2');
   unicode-range: U+9E00-9FFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-f800-81d8c0ba.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-f800-f651f1e6.woff2') format('woff2');
   unicode-range: U+F800-F9FF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-fa00-ca24ea6c.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-fa00-5f5d297a.woff2') format('woff2');
   unicode-range: U+FA00-FBFF;
 }
 
 @font-face {
   font-family: 'Aomaru JP';
   font-display: swap;
-  src: url('/fonts/aomaru-jp-fe00-a32fc7a6.woff2') format('woff2');
+  src: url('/fonts/aomaru-jp-fe00-3977cf61.woff2') format('woff2');
   unicode-range: U+FE00-FFFF;
 }
 
@@ -379,5 +379,5 @@
   font-family: 'Aomaru JP';
   font-display: swap;
   src: url('./aomaru-jp-core.woff2') format('woff2');
-  unicode-range: U+20-7E, U+A7-A8, U+B0-B6, U+D7, U+E5, U+F7, U+2010, U+2015, U+2018-2019, U+201C-201D, U+2020-2021, U+2025-2026, U+2030, U+2032-2033, U+203B, U+2190-2193, U+221E, U+2227-2228, U+25A0-25A1, U+25B2-25B3, U+25BC-25BD, U+25C6-25C7, U+25CB, U+25CE-25CF, U+25EF, U+2605-2606, U+261C, U+261E-261F, U+2640, U+2642, U+266A, U+266D, U+266F, U+3000-3003, U+3005-3015, U+301C-301D, U+301F, U+3041-3093, U+309B-309E, U+30A1-30F6, U+30FB-30FE, U+4E00, U+4E09-4E0B, U+4E0D, U+4E21, U+4E26, U+4E2D, U+4E38, U+4E86, U+4E8B-4E8C, U+4EA4, U+4EBA, U+4ECA, U+4ED8, U+4EE5, U+4EF6, U+4F10, U+4F1A, U+4F1D, U+4F4E, U+4F53, U+4F59, U+4F5C, U+4F7F, U+4F8B, U+4FA1, U+4FDD, U+4FE1, U+4FEE, U+5009, U+500B, U+5012, U+5024, U+5074, U+5099, U+50AC, U+512A, U+5143, U+5148-5149, U+5165, U+5168, U+5171, U+5177-5178, U+5185, U+518D, U+5199, U+51AC, U+51E6, U+51F8, U+51FA, U+5206-5207, U+5217, U+521D, U+5225, U+5229, U+5230, U+5236, U+5238, U+523B, U+524A, U+524D, U+5272, U+529B, U+529F-52A0, U+52B9, U+52D5, U+52DF, U+5316, U+533A, U+5348, U+5358, U+5370, U+5375, U+53BB, U+53C2, U+53CD, U+53D6-53D7, U+53E4, U+53EF-53F0, U+53F3, U+53F7, U+5404, U+5408, U+540C-540D, U+5411, U+542B, U+544A, U+5468, U+54C1, U+54E1, U+5546, U+554F, U+56DE, U+56E3, U+56F2-56F3, U+56FA, U+56FD, U+5712, U+571F, U+5728, U+578B, U+57CE, U+57FA, U+5831, U+5834, U+5854, U+5883, U+5897, U+5909, U+590F, U+5916, U+591A, U+591C, U+5927, U+5931, U+5965, U+5973, U+59CB, U+59D4, U+5B50, U+5B57-5B58, U+5B66, U+5B88-5B89, U+5B8C, U+5B9A, U+5B9D, U+5B9F, U+5BB6, U+5BB9, U+5BFE, U+5C02, U+5C0F, U+5C11, U+5C4A-5C4B, U+5C55, U+5C71, U+5CF6, U+5DDD, U+5DEE, U+5DFB, U+5E02-5E03, U+5E1D, U+5E2F, U+5E38, U+5E55, U+5E74, U+5E7C, U+5E97, U+5EA6, U+5EAB, U+5EAD, U+5F0F, U+5F15, U+5F37, U+5F53, U+5F62, U+5F85, U+5F8C, U+5F92, U+5F97, U+5FA9, U+5FC5, U+5FDC, U+5FF5, U+60F3, U+614B, U+6210, U+6226, U+623B, U+6240, U+624B, U+6280, U+629C, U+629E, U+62BC, U+62DB, U+62EC, U+6301, U+6307, U+632F, U+6357, U+63A5, U+63A7, U+63DB, U+63F4, U+6483, U+64CD, U+653B, U+653E, U+6557, U+6559, U+6570, U+6574-6575, U+6577, U+6587, U+65AD, U+65B0, U+65B9, U+65C5, U+65D7, U+65E5, U+65E7, U+660E, U+661F-6620, U+6625, U+6628, U+663C, U+6642, U+666F, U+6674, U+6676, U+66F4, U+66F8, U+66FF-6700, U+6708-6709, U+670D, U+671D, U+671F, U+6728, U+672A-672D, U+6761, U+679C, U+6821, U+6843, U+685C, U+68EE, U+69D8, U+6A19, U+6A2A, U+6B04, U+6B20-6B21, U+6B62-6B63, U+6B8B, U+6BBB, U+6C34, U+6C37, U+6C42, U+6C7A, U+6CC9, U+6CD5, U+6D3B, U+6D5C, U+6D77, U+6D88, U+6E08, U+6E1B, U+6E21, U+6E29, U+6E2F, U+6E56, U+6E80, U+6FC3, U+706B, U+70B9, U+7121, U+719F, U+7247-7248, U+7269, U+72B6, U+7389, U+738B, U+73E0, U+73FE, U+7406, U+74B0, U+74F6, U+751F, U+7528, U+753B, U+7565, U+756A, U+7570, U+767A-767B, U+767E, U+76EE, U+76F4, U+7701, U+771F, U+7740, U+77E5, U+77F3, U+7834, U+78BA, U+790E, U+793A, U+795E, U+796D, U+79C1, U+79CB, U+79D1, U+79D8, U+79F0, U+79FB, U+7A2E, U+7A7A, U+7AEF, U+7B26, U+7B2C, U+7B54, U+7B97, U+7BA1, U+7BB1, U+7BC0, U+7BC4, U+7C89, U+7CD6, U+7CF8, U+7D04, U+7D19-7D1A, U+7D2F-7D30, U+7D42, U+7D46, U+7D50, U+7D71, U+7D75, U+7D99-7D9A, U+7DD2, U+7DE8, U+7E26, U+7F36, U+7FA9, U+8003, U+8005, U+8089, U+80B2, U+80FD, U+81E8, U+81EA, U+81F4, U+8272, U+82B1, U+82B8, U+82F1, U+8336, U+83D3, U+83DC, U+8449, U+8584, U+884C, U+8853, U+8857, U+8868, U+888B, U+88C5, U+88FD, U+8907, U+8981, U+898B, U+898F, U+8996, U+89A7, U+89E3, U+8A00, U+8A08, U+8A0E, U+8A18, U+8A2D, U+8A31, U+8A3C, U+8A66, U+8A73, U+8A8D, U+8AA4, U+8AAC-8AAD, U+8ABF, U+8C61, U+8C9D, U+8CA8, U+8CB7, U+8CBB-8CBC, U+8CFC, U+8D08, U+8D77, U+8D85, U+8DB3, U+8EAB, U+8F1D, U+8F9E, U+8FBA, U+8FBC, U+8FD4, U+8FFD, U+9001, U+901A, U+901F-9020, U+9023, U+9032, U+904B, U+904E, U+9054-9055, U+9069, U+9078, U+90E8, U+914D, U+91CD-91CF, U+91D1, U+91DD, U+9244, U+9280, U+9285, U+92FC, U+9332, U+9375, U+9589, U+958B, U+9593, U+964D, U+9650, U+9664, U+968A, U+969B, U+96A0, U+96C6, U+96EA, U+975E, U+9762, U+9805-9806, U+984C, U+985E, U+98F4, U+98FE, U+990A, U+9996, U+99C5, U+9B5A, U+9FA0, U+FF01-FF5E, U+FF61-FF9F;
+  unicode-range: U+20-7E, U+A7-A8, U+B0-B1, U+B4, U+B6, U+D7, U+E5, U+F7, U+2010, U+2015, U+2018-2019, U+201C-201D, U+2020-2021, U+2025-2026, U+2030, U+2032-2033, U+203B, U+2190-2193, U+221E, U+2227-2228, U+25A0-25A1, U+25B2-25B3, U+25BC-25BD, U+25C6-25C7, U+25CB, U+25CE-25CF, U+25EF, U+2605-2606, U+261C, U+261E-261F, U+2640, U+2642, U+266A, U+266D, U+266F, U+3000-3003, U+3005-3015, U+301C-301D, U+301F, U+3041-3093, U+309B-309E, U+30A1-30F6, U+30FB-30FE, U+4E00, U+4E09-4E0B, U+4E0D, U+4E21, U+4E26, U+4E2D, U+4E38, U+4E86, U+4E8B-4E8C, U+4EA4, U+4EBA, U+4ECA, U+4ED8, U+4EE5, U+4EF6, U+4F10, U+4F1A, U+4F1D, U+4F4E, U+4F53, U+4F59, U+4F5C, U+4F7F, U+4F8B, U+4FA1, U+4FDD, U+4FE1, U+4FEE, U+5009, U+500B, U+5012, U+5024, U+505C, U+5074, U+5099, U+50AC, U+512A, U+5143, U+5148-5149, U+5165, U+5168, U+5171, U+5177-5178, U+5185, U+518D, U+5199, U+51AC, U+51E6, U+51FA, U+5206-5207, U+5217, U+521D, U+5225, U+5229, U+5230, U+5236, U+5238, U+523B, U+524A, U+524D, U+5272, U+529B, U+529F-52A0, U+52B9, U+52D5, U+52DF, U+5316, U+533A, U+5348, U+5358, U+5370, U+5375, U+53BB, U+53CD, U+53D6-53D7, U+53E4, U+53EF, U+53F3, U+53F7, U+5404, U+5408, U+540C-540D, U+5411, U+542B, U+544A, U+5468, U+54C1, U+54E1, U+5546, U+554F, U+56DE, U+56F0, U+56F2-56F3, U+56FD, U+5712, U+571F, U+5728, U+578B, U+57CE, U+57FA, U+5831, U+5834, U+5854, U+5883, U+5897, U+5909, U+590F, U+5916, U+591A, U+591C, U+5927, U+5931, U+5965, U+5973, U+59CB, U+59D4, U+5B50, U+5B57-5B58, U+5B66, U+5B88-5B89, U+5B8C, U+5B9A, U+5B9D, U+5B9F, U+5BB6, U+5BB9, U+5BFE, U+5C02, U+5C0F, U+5C11, U+5C4A-5C4B, U+5C55, U+5C71, U+5CF6, U+5DDD, U+5DEE, U+5DFB, U+5E02-5E03, U+5E1D, U+5E2F, U+5E38, U+5E55, U+5E74, U+5E97, U+5EA6, U+5EAB, U+5EAD, U+5F0F, U+5F15, U+5F37, U+5F53, U+5F62, U+5F85, U+5F8C, U+5F92, U+5F97, U+5FA9, U+5FC5, U+5FDC, U+5FF5, U+60F3, U+614B, U+6210, U+6226, U+623B, U+6240, U+624B, U+6280, U+629C, U+629E, U+62BC, U+62DB, U+62EC, U+6301, U+6307, U+632F, U+6357, U+63A5, U+63A7, U+63DB, U+6483, U+64CD, U+653B, U+6557, U+6559, U+6570, U+6574-6575, U+6577, U+6587, U+65AD, U+65B0, U+65B9, U+65C5, U+65D7, U+65E5, U+65E7, U+660E, U+661F-6620, U+6625, U+6628, U+663C, U+6642, U+666F, U+6674, U+6676, U+66F4, U+66F8, U+66FF-6700, U+6708-6709, U+671D, U+671F, U+6728, U+672A-672D, U+6761, U+679C, U+6821, U+6843, U+685C, U+68EE, U+69D8, U+6A19, U+6A2A, U+6B04, U+6B20-6B21, U+6B62-6B63, U+6B8B, U+6BBB, U+6C34, U+6C37, U+6C42, U+6C7A, U+6CC9, U+6CD5, U+6D3B, U+6D5C, U+6D77, U+6D88, U+6E08, U+6E1B, U+6E21, U+6E29, U+6E2F, U+6E56, U+6E80, U+6FC3, U+706B, U+70B9, U+7121, U+7247, U+7269, U+72B6, U+7389, U+738B, U+73E0, U+73FE, U+7406, U+74B0, U+74F6, U+751F, U+7528, U+753B, U+7565, U+756A, U+7570, U+767A-767B, U+767E, U+76EE, U+76F4, U+7701, U+771F, U+7740, U+77E5, U+77F3, U+7834, U+78BA, U+790E, U+793A, U+795E, U+796D, U+79CB, U+79D1, U+79D8, U+79F0, U+79FB, U+7A2E, U+7A7A, U+7AEF, U+7B26, U+7B2C, U+7B54, U+7B97, U+7BA1, U+7BB1, U+7BC0, U+7BC4, U+7C89, U+7CD6, U+7CF8, U+7D04, U+7D19-7D1A, U+7D30, U+7D42, U+7D46, U+7D50, U+7D71, U+7D75, U+7D99-7D9A, U+7DD2, U+7DE8, U+7E26, U+7F36, U+7FA9, U+8005, U+8089, U+80B2, U+80FD, U+81EA, U+81F4, U+8272, U+82B1, U+82B8, U+82F1, U+8336, U+83D3, U+83DC, U+8449, U+8584, U+884C, U+8853, U+8857, U+8868, U+888B, U+88C5, U+88FD, U+8907, U+8981, U+898B, U+898F, U+8996, U+89A7, U+89E3, U+8A08, U+8A0E, U+8A18, U+8A2D, U+8A31, U+8A66, U+8A73, U+8A8D, U+8AA4, U+8AAC-8AAD, U+8ABF, U+8C61, U+8C9D, U+8CA8, U+8CBB-8CBC, U+8D08, U+8D77, U+8D85, U+8DB3, U+8EAB, U+8F1D, U+8F9E, U+8FBA, U+8FBC, U+8FD4, U+8FFD, U+9001, U+901A, U+901F-9020, U+9023, U+9032, U+904B, U+904E, U+9054-9055, U+9069, U+9078, U+90E8, U+91CD-91CF, U+91D1, U+91DD, U+9244, U+9280, U+9285, U+92FC, U+9332, U+9375, U+9589, U+958B, U+9593, U+964D, U+9650, U+9664, U+968A, U+969B, U+96A0, U+96C6, U+96EA, U+975E, U+9762, U+9805-9806, U+984C, U+985E, U+98F4, U+98FE, U+990A, U+9996, U+99C5, U+9B5A, U+9FA0, U+FF01-FF5E, U+FF61-FF9F;
 }

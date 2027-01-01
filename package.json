@@ -1,6 +1,6 @@
 {
   "name": "bluaka-event-solver",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "aomaru": "github:Suzu-Gears/aomaru#v0.2.0",
+    "aomaru": "github:Suzu-Gears/aomaru#v0.2.1",
     "highs": "^1.16.1",
     "immer": "^10.2.0",
     "pwa-app-update": "github:Suzu-Gears/pwa-app-update#v0.1.3",

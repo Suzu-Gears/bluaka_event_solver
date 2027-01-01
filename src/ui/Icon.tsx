@@ -4,9 +4,8 @@ const PATHS: Record<string, string> = {
   target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10z',
   farm: 'M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5',
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
-  // 歯車と回る矢印は、太さの違う線を組み合わせるので、下で別に描く
+  // 歯車は、太さの違う線を組み合わせるので、下で別に描く
   gear: '',
-  refresh: '',
   cloudOff: 'M3 3l18 18M8.5 6.3A6 6 0 0 1 18 8.5a4.5 4.5 0 0 1 2.3 8.4M16 18H7a4.5 4.5 0 0 1-1.4-8.8',
   down: 'M6 9l6 6 6-6',
   up: 'M18 15l-6-6-6 6',
@@ -23,10 +22,7 @@ const PATHS: Record<string, string> = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   edit: 'M4 20h4L19 9l-4-4L4 16z',
-  more: 'M5 12h.01M12 12h.01M19 12h.01',
-  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   backspace: 'M7.6 5.5h12.9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7.6a2 2 0 0 1-1.5-.68L1.95 13.2a1.85 1.85 0 0 1 0-2.4L6.1 6.18a2 2 0 0 1 1.5-.68zM11.7 9.5l5 5M16.7 9.5l-5 5',
-  sparkle: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18',
   // 設定の目次の絵。上のバーの雲 (SOLID) と違い、線だけで描く
   sync: 'M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.6a4 4 0 0 1-.5 7.9z',
   phone: 'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM10.5 18h3',
@@ -77,11 +73,6 @@ export default function Icon({ name, size = 20, className, strokeWidth = 2 }: Ic
             <path key={a} d="M12 .8v3.4" strokeWidth="5" transform={`rotate(${a} 12 12)`} />
           ))}
         </g>
-      ) : name === 'refresh' ? (
-        <>
-          <path d="M12.7 19.4h-1.5a7.5 7.5 0 1 1 7-10.1" strokeWidth="3.6" />
-          <path d="m14.2 10.9 7.8-3.4-2.2 6.4z" fill="currentColor" strokeWidth=".8" />
-        </>
       ) : name in SOLID ? (
         <path d={SOLID[name]} fill="currentColor" fillRule="evenodd" stroke="none" />
       ) : (

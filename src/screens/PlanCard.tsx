@@ -13,7 +13,7 @@ import Segment from '../ui/Segment';
 import SectionHead from '../ui/SectionHead';
 import { fmt, itemStyle } from '../ui/format';
 import ItemDot from '../ui/ItemDot';
-import ResultSheet, { FIX_LABEL } from '../sheets/ResultSheet';
+import ResultSheet from '../sheets/ResultSheet';
 import { planText, solveText } from '../text';
 import Phrases from '../ui/Phrases';
 
@@ -25,6 +25,9 @@ interface Props {
   result: SolveOutcome | null;
   setResult: (result: SolveOutcome | null) => void;
 }
+
+/** 足りないものを入れるタブへ移るボタンの文言 */
+const FIX_LABEL: Record<FixTab, string> = { stages: 'ステージタブへ', target: '目標タブへ' };
 
 const KINDS: { value: Prefer['kind']; label: string }[] = [
   { value: 'item', label: '余りを最大化' },
@@ -225,7 +228,7 @@ export default function PlanCard({ ev, onGo, result, setResult }: Props) {
         </div>
       )}
 
-      <ResultSheet ev={ev} result={result} onClose={closeResult} onGo={goFix} />
+      <ResultSheet ev={ev} result={result} onClose={closeResult} />
     </section>
   );
 }

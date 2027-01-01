@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EventDoc } from '../model/types';
 import { effectiveTarget, estimatedHeld, itemName, liveRuns } from '../model/derive';
-import { restoreInitialHeld, setCurrentHeld, updateItem } from '../store/actions';
+import { setCurrentHeld, updateItem } from '../store/actions';
 import { pullBeforeHeldEdit } from '../sync/engine';
 import HelpButton from '../ui/HelpButton';
 import NumInput from '../ui/NumInput';
@@ -33,16 +33,6 @@ export default function TargetScreen({ ev }: Props) {
   const [pasteFor, setPasteFor] = useState<string | null>(null);
 
   const runs = useMemo(() => liveRuns(ev), [ev]);
-  // 入力中の現在所持数 (打ち始めてから欄を離れるまで)。initial は打つ前の初期所持数
-  const typing = useRef<{ itemId: string; value: number; initial: number } | null>(null);
-
-  // 所持数を打っているあいだに、ほかの端末やショートカットの記録が同期で入ってきたら、打った数で入れ直す。
-  // 初期所持数は「打った数 - 記録の合計」なので、入ってきた記録の分だけ二重に数えないように
-  useEffect(() => {
-    const t = typing.current;
-    if (t) setCurrentHeld(t.itemId, t.value);
-  }, [ev.runs]);
-
   if (ev.items.length === 0) {
     return (
       <div className="screen">
@@ -110,22 +100,11 @@ export default function TargetScreen({ ev }: Props) {
                     <span className="k">現在</span>
                     <NumInput
                       value={held}
-                      onChange={(v) => {
-                        typing.current = {
-                          itemId: item.id,
-                          value: v,
-                          initial: typing.current?.initial ?? item.held,
-                        };
-                        setCurrentHeld(item.id, v);
-                      }}
+                      onChange={(v) => setCurrentHeld(item.id, v)}
                       ariaLabel={`${name}の現在所持数`}
                       blankZero={false}
                       // 打つ前に、ほかの端末やショートカットの記録を取り込んでおく
                       onFocus={pullBeforeHeldEdit}
-                      onRestore={() => typing.current && restoreInitialHeld(item.id, typing.current.initial)}
-                      onBlur={() => {
-                        typing.current = null;
-                      }}
                     />
                   </label>
                   {direct ? (

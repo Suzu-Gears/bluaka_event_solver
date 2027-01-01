@@ -5,7 +5,6 @@
  *   GET    /api/sync          保存されている文書を取る    → { rev, doc }
  *   PUT    /api/sync          文書を保存する { rev, doc } → { rev } / 409 { rev, doc }
  *   POST   /api/sync/rotate   同期コードを新しくする (古い同期コードは使えなくなる) → { key }
- *   DELETE /api/sync          保存されている文書を消す
  *
  * 保存の衝突は版番号 (rev) で検出する。版が進んでいたら 409 で今の内容を返し、
  * クライアントがマージし直してから保存し直す。
@@ -51,11 +50,7 @@ const handle: PagesFunction<Env> = async ({ request, env, params }) => {
 
   // ── 発行 ──
   if (action === 'create' && method === 'POST') {
-    // 断る相手の本文は読まない
     if (!(await allowCreate(request, db))) return error(429, 'too many attempts');
-    if (env.SYNC_INVITE && (await readBody(request))?.invite !== env.SYNC_INVITE) {
-      return error(403, 'invite required');
-    }
     // ついでに期限切れの回数記録を掃除する
     await db.prepare('DELETE FROM sync_rate WHERE reset_at < ?1').bind(Date.now()).run();
     return json({ ok: true, key: await createKey(db) });
@@ -110,12 +105,6 @@ const handle: PagesFunction<Env> = async ({ request, env, params }) => {
       .bind(auth.hash)
       .first<{ rev: number; doc: string }>();
     return json({ ok: false, error: 'conflict', rev: row?.rev ?? 0, doc: row?.doc ?? '' }, 409);
-  }
-
-  // ── 削除 ──
-  if (method === 'DELETE') {
-    await db.prepare('DELETE FROM sync_docs WHERE key_hash = ?1').bind(auth.hash).run();
-    return json({ ok: true });
   }
 
   return error(405, 'method not allowed');

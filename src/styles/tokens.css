@@ -27,8 +27,6 @@
     --surface: #ffffff;
     --surface-3: #e8f3f6;
     --line: #d4d4d5;
-    /* 表の見出しの下の線 */
-    --line-head: #808b94;
     /* 入力欄・チェックの輪郭。どの面の上でも 3:1 以上 */
     --line-strong: #808b94;
 

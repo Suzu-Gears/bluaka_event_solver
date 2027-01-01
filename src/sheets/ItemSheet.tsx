@@ -152,14 +152,6 @@ function EditItem({ ev, id, onClose }: { ev: EventDoc; id: string | null; onClos
           onChange={(e) => updateItem(item.id, { name: e.target.value }, undefined, following.current)}
         />
       </label>
-      <label className="field">
-        <span className="field-label">{itemText.short}</span>
-        <TextInput
-          value={item.short ?? ''}
-          placeholder={itemName(item, index)}
-          onChange={(e) => updateItem(item.id, { short: e.target.value }, `short:${item.id}`)}
-        />
-      </label>
       <BonusField value={item.bonus} onChange={(v) => updateItem(item.id, { bonus: v }, `itembonus:${item.id}`)} />
       <div className="field">
         <span className="field-label">並び順</span>
@@ -187,6 +179,7 @@ function EditItem({ ev, id, onClose }: { ev: EventDoc; id: string | null; onClos
           text={itemText.deleteConfirm(itemName(item, index))}
           action="削除"
           onConfirm={() => {
+            setDeleting(false);
             deleteItem(item.id);
             onClose();
           }}

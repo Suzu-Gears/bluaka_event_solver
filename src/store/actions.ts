@@ -7,7 +7,7 @@ import {
   makeItem,
 } from '../model/factory';
 import { COMMON_ITEMS, applyClear, clearGains, runDrops } from '../model/bonus';
-import { blockingAdjusts, inDayRange, itemName, liveRuns, recordDays, runDayRange, runGains } from '../model/derive';
+import { inDayRange, itemName, liveRuns, recordDays, runDayRange, runGains } from '../model/derive';
 import { newId, tick } from '../model/ids';
 import { StageTableResult, matchColumns } from '../model/stageTable';
 import { exchangeCount } from '../model/shop';
@@ -129,14 +129,6 @@ export function setCurrentHeld(id: string, current: number): void {
     if (!item) return;
     item.held = current - runGains(item as Item, liveRuns(ev as EventDoc));
   }, { key: `held:${id}` });
-}
-
-/**
- * 所持数の入力を取りやめ、初期所持数を打つ前に戻す。
- * 打っている間に取り込んだ周回の分が消えないよう、現在所持数ではなく初期所持数で戻す
- */
-export function restoreInitialHeld(id: string, initial: number): void {
-  updateItem(id, { held: initial }, `held:${id}`);
 }
 
 /** 消費 AP が同じ組み合わせの中で優先するもの (アイテムの余り / ステージの周回数) を選ぶ */
@@ -336,12 +328,12 @@ function onDay(ts: number, dayKey: string): number {
 }
 
 /**
- * 周回を記録する。count が負なら残り周回数の補正。
+ * 周回を記録する。
  * dayKey は回った日 (前の日の記録し忘れを入れるとき)。記録できない日なら今日にする
  */
 export function recordRun(stageId: string, count: number, label: string, dayKey?: string): void {
   const ev0 = activeEvent();
-  if (count === 0 || !ev0) return;
+  if (count <= 0 || !ev0) return;
   const id = newId();
   const now = Date.now();
   const at = dayKey && recordDays(ev0, gameDay(now)).includes(dayKey) ? onDay(now, dayKey) : now;
@@ -353,14 +345,10 @@ export function recordRun(stageId: string, count: number, label: string, dayKey?
   }, { toast: true });
 }
 
-/**
- * 記録した周回数を直す (打ち間違い・テストで送った数など)。0 以下にはしない (消すときは deleteRun)。
- * 残りの補正があって合計が負になるときは、変えずに false を返す
- */
-export function updateRunCount(id: string, count: number): boolean {
-  const ev0 = activeEvent();
-  if (!ev0 || count <= 0 || blockingAdjusts(ev0, id, count).length > 0) return false;
-  return commitEvent('周回記録を変更', (ev) => {
+/** 記録した周回数を直す (打ち間違い・テストで送った数など)。0 以下にはしない (消すときは deleteRun) */
+export function updateRunCount(id: string, count: number): void {
+  if (count <= 0) return;
+  commitEvent('周回記録を変更', (ev) => {
     const r = ev.runs[id];
     if (r) r.count = count;
   }, { key: `run:${id}` });
@@ -384,11 +372,8 @@ export function moveRun(id: string, dayKey: string): void {
   }, { toast: true });
 }
 
-/** 記録を消す。残りの補正があって合計が負になるときは、消さずに false を返す */
-export function deleteRun(id: string): boolean {
-  const ev0 = activeEvent();
-  if (!ev0 || blockingAdjusts(ev0, id, 0).length > 0) return false;
-  return commitEvent('周回記録を削除', (ev) => {
+export function deleteRun(id: string): void {
+  commitEvent('周回記録を削除', (ev) => {
     const r = ev.runs[id];
     if (r) r.del = true;
   }, { toast: true });

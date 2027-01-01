@@ -21,7 +21,7 @@ export interface PlanGain {
 }
 
 interface Checked {
-  state: 'same' | 'changed';
+  state: 'same' | 'changed' | 'unknown';
   gain: PlanGain | null;
 }
 
@@ -33,8 +33,6 @@ const results = new Map<string, Checked>();
  */
 const lastResult = new Map<string, 'same' | 'changed'>();
 const running = new Set<string>();
-/** 確かめられなかったもの。通信が戻ったときや画面に戻ったときに空にして、やり直す */
-const failed = new Set<string>();
 const listeners = new Set<() => void>();
 
 function planKey(ev: EventDoc): string {
@@ -50,17 +48,11 @@ function notify(): void {
   listeners.forEach((l) => l());
 }
 
-export function retryFailed(): void {
-  if (failed.size === 0) return;
-  failed.clear();
-  notify();
-}
-
 /** 覚えている結果から、今の状態を出す */
 export function planCheckOf(ev: EventDoc): PlanCheck {
   if (!ev.plan || ev.plan.inputKey === solverInputKey(ev)) return 'current';
   const key = checkKey(ev);
-  return results.get(key)?.state ?? (failed.has(key) ? 'unknown' : (lastResult.get(planKey(ev)) ?? 'checking'));
+  return results.get(key)?.state ?? lastResult.get(planKey(ev)) ?? 'checking';
 }
 
 /** 計画より多く回ったステージがあるか。条件が同じでも、計算し直すと残りが減ることがある */
@@ -94,7 +86,7 @@ function gainOf(progress: PlanProgress, plan: Plan): PlanGain | null {
 /** 今の条件で計算した周回数が、今の計画の残り周回数と同じか確かめて覚える */
 export async function checkPlan(ev: EventDoc): Promise<void> {
   const key = checkKey(ev);
-  if (results.has(key) || running.has(key) || failed.has(key)) return;
+  if (results.has(key) || running.has(key)) return;
   running.add(key);
   try {
     const outcome = await solveEvent(ev);
@@ -109,8 +101,8 @@ export async function checkPlan(ev: EventDoc): Promise<void> {
     // 多く回っただけで条件が同じときの結果は、後で条件を変えたときの「前の結果」にしない
     if (planCheckOf(ev) !== 'current') lastResult.set(planKey(ev), state);
   } catch {
-    // オフラインで計算の部品を読めないなど。変わるかどうかは分からないので、結果としては覚えない
-    failed.add(key);
+    // オフラインで計算の部品を読めないなど。次に条件が変わるまで、印は出さない
+    results.set(key, { state: 'unknown', gain: null });
   } finally {
     running.delete(key);
     notify();
@@ -120,30 +112,20 @@ export async function checkPlan(ev: EventDoc): Promise<void> {
 export function usePlanCheck(ev: EventDoc | null | undefined): PlanCheck {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') retryFailed();
-    };
     listeners.add(rerender);
-    window.addEventListener('online', retryFailed);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      listeners.delete(rerender);
-      window.removeEventListener('online', retryFailed);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
+    return () => void listeners.delete(rerender);
   }, []);
 
   const state = ev ? planCheckOf(ev) : 'current';
   const key = ev && needsCheck(ev) ? checkKey(ev) : null;
-  const giveUp = key !== null && failed.has(key);
 
   useEffect(() => {
-    if (!key || !ev || giveUp || results.has(key)) return;
+    if (!key || !ev || results.has(key)) return;
     // 入力の途中で何度も計算しないよう、変更が落ち着いてから計算する
     const timer = setTimeout(() => void checkPlan(ev), 600);
     return () => clearTimeout(timer);
     // key に ev の中身が入っているので、ev そのものは依存に入れない
-  }, [key, giveUp]);
+  }, [key]);
 
   return state;
 }

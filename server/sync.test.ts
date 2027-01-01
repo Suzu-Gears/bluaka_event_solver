@@ -22,23 +22,11 @@ describe('同期コードのハッシュ', () => {
 });
 
 describe('本文の読み取り', () => {
-  /** 大きさを申告しない (Content-Length の無い) 本文 */
-  const chunked = (bytes: number) => {
-    let left = bytes;
-    const body = new ReadableStream({
-      pull(c) {
-        if (left <= 0) return c.close();
-        const n = Math.min(left, 65536);
-        left -= n;
-        c.enqueue(new Uint8Array(n).fill(97));
-      },
-    });
-    return new Request('http://localhost/', { method: 'POST', body, duplex: 'half' } as RequestInit);
-  };
   const post = (body: string) => new Request('http://localhost/', { method: 'POST', body });
 
-  it('大きさを申告しない本文も、上限で打ち切る', async () => {
-    expect(await readBody(chunked(50_000_000))).toBeNull();
+  it('大きすぎると申告された本文は読まない', async () => {
+    const big = new Request('http://localhost/', { method: 'POST', body: '{}', headers: { 'Content-Length': '3000001' } });
+    expect(await readBody(big)).toBeNull();
   });
 
   it('JSON を読み、読めないものと空の本文は空とみなす', async () => {

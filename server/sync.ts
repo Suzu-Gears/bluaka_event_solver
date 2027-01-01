@@ -4,15 +4,13 @@
  * 認証は「同期コード」(サーバーが発行する 16 文字 = 80bit のランダム文字列) だけで行う。
  *   - Authorization: Bearer <同期コード> で送る (URL には載せない)。ショートカット向けに同期コードだけでも受け付ける
  *   - D1 には同期コードそのものではなく SHA-256 のハッシュだけを保存する
- *   - 間違った同期コードが続いた IP は一定時間ブロックし、発行の回数にも上限を設ける
- *   - 環境変数 SYNC_INVITE を設定すると、発行にその招待コードが必要になる
+ *   - 発行の回数に上限を設ける
  *
  * テーブルは最初のリクエストで自動的に作る (手動で SQL を流す必要はない)。
  */
 
 export interface Env {
   DB: D1Database;
-  SYNC_INVITE?: string;
 }
 
 /** 文書の上限 (UTF-8 のバイト数)。ふだんの記録は 0.1MB ほど。D1 の 1 行の上限 (2MB) よりは必ず小さくする */
@@ -24,8 +22,6 @@ const CREATE_LIMITS = [
   { kind: 'create', count: 10, windowMs: 60 * 60 * 1000 },
   { kind: 'create-day', count: 20, windowMs: 24 * 60 * 60 * 1000 },
 ];
-/** 間違った同期コード: 1 つの IP から 10 分に 20 回まで */
-const FAIL_LIMIT = { count: 20, windowMs: 10 * 60 * 1000 };
 
 // Crockford Base32 から紛らわしい i/l/o と u を除いたもの
 const KEY_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
@@ -82,13 +78,9 @@ export function generateKey(): string {
   return key;
 }
 
-/** 入力された同期コードを正規化する (ハイフン・空白・大文字小文字・o/i/l の打ち間違いを許す) */
+/** 入力された同期コードを正規化する (ハイフン・空白・大文字小文字の違いを許す) */
 function normalizeKey(raw: string): string | null {
-  const key = raw
-    .toLowerCase()
-    .replace(/[\s-]/g, '')
-    .replace(/o/g, '0')
-    .replace(/[il]/g, '1');
+  const key = raw.toLowerCase().replace(/[\s-]/g, '');
   if (key.length !== KEY_LENGTH) return null;
   for (const ch of key) if (!KEY_ALPHABET.includes(ch)) return null;
   return key;
@@ -174,9 +166,6 @@ export async function authorize(
   request: Request,
   db: D1Database,
 ): Promise<{ hash: string } | Response> {
-  const failBucket = await ipBucket(request, 'fail');
-  if (await isBlocked(db, failBucket, FAIL_LIMIT)) return error(429, 'too many attempts');
-
   const header = request.headers.get('Authorization') ?? '';
   // 「Bearer 同期コード」が決まった書き方だが、iPhone のショートカットでは前置きを付けるのが
   // 分かりにくいので、同期コードだけでも受け付ける
@@ -190,7 +179,6 @@ export async function authorize(
       .first<{ found: number }>();
     if (row) return { hash };
   }
-  await hit(db, failBucket, FAIL_LIMIT);
   return error(401, 'unauthorized');
 }
 
@@ -214,26 +202,11 @@ export function docTooLarge(doc: string): boolean {
   return new TextEncoder().encode(doc).length > MAX_DOC_BYTES;
 }
 
-/** 本文の JSON。読めなければ空、大きすぎれば null。大きさは申告 (Content-Length) が無いこともあるので、読みながら数える */
+/** 本文の JSON。読めなければ空、大きすぎれば null */
 export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
   if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY_BYTES) return null;
-  const reader = request.body?.getReader();
-  if (!reader) return {};
-  const decoder = new TextDecoder();
-  let text = '';
-  let size = 0;
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.byteLength;
-      if (size > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    const body: unknown = JSON.parse(text + decoder.decode());
+    const body: unknown = await request.json();
     return body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
   } catch {
     return {};

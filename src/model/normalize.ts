@@ -12,12 +12,9 @@ import {
 } from './types';
 import { newId, observeTick } from './ids';
 import { snapToBonusOption } from './bonus';
-import { DAY_MS, gameDay } from './time';
+import { gameDay } from './time';
 import { STAGE_IDS } from './stages';
 import { transferText } from '../text';
-
-/** 削除したイベントの中身を残しておく期間 */
-const KEEP_DELETED_MS = 30 * DAY_MS;
 
 // ── 値の検査 ───────────────────────────────────────────────────────────────
 
@@ -42,11 +39,11 @@ function arr(value: unknown): unknown[] {
 }
 
 /** 数の表に整える。0 は書かない。keys があれば、そこに無いキーは捨てる */
-function numRecord(value: unknown, keys: Set<string> | null, max = Number.MAX_SAFE_INTEGER, min = 0) {
+function numRecord(value: unknown, keys: Set<string> | null, max = Number.MAX_SAFE_INTEGER) {
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(obj(value))) {
     if (keys && !keys.has(k)) continue;
-    const n = int(v, min, max);
+    const n = int(v, 0, max);
     if (n !== 0) out[k] = n;
   }
   return out;
@@ -69,8 +66,6 @@ function normalizeItem(raw: unknown): Item {
   return {
     id: str(it.id) || newId(),
     name: str(it.name),
-    // 空にした略称も残す (空にしたことを同期で伝えるため)
-    ...(typeof it.short === 'string' ? { short: it.short } : {}),
     bonus: it.bonus !== false,
     held: int(it.held, -Number.MAX_SAFE_INTEGER),
     target: int(it.target),
@@ -107,8 +102,7 @@ function normalizePlan(raw: unknown, stageIds: Set<string>): Plan | null {
   return {
     solvedAt: int(p.solvedAt),
     runs: numRecord(p.runs, stageIds),
-    // 残りの補正の記録があると負になることもある
-    done: numRecord(p.done, stageIds, Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER),
+    done: numRecord(p.done, stageIds),
     totalAP: int(p.totalAP),
     inputKey: str(p.inputKey),
   };
@@ -123,7 +117,7 @@ function normalizeRun(raw: unknown): RunEntry | null {
     id,
     at: int(r.at),
     stageId,
-    count: int(r.count, -100000, 100000),
+    count: int(r.count, 0, 100000),
     // 消したアイテムの分も残す。アイテムの削除を元に戻したとき、所持数に数え直せるように
     drops: numRecord(r.drops, null),
     t: int(r.t),
@@ -202,35 +196,15 @@ export function normalizeEvent(raw: unknown, idOverride?: string): EventDoc {
   };
 }
 
-/**
- * 削除してから時間のたったイベントを、削除の印だけに縮める (文書の大きさには上限があるので)。
- * 削除した直後は「元に戻す」ために中身を残す
- */
-function shrinkDeleted(ev: EventDoc, now: number): EventDoc {
-  const deletedAt = ev.clock['meta.deleted'] ?? 0;
-  if (!ev.meta.deleted || deletedAt === 0 || now - deletedAt < KEEP_DELETED_MS) return ev;
-  return {
-    id: ev.id,
-    meta: { ...ev.meta, prefer: null },
-    items: [],
-    stages: normalizeStages([], new Set()),
-    formations: [],
-    plan: null,
-    runs: {},
-    clock: Object.fromEntries(Object.entries(ev.clock).filter(([key]) => key.startsWith('meta.'))),
-    gone: {},
-  };
-}
-
 /** 任意の値を文書に整える。読めなければ例外 */
-export function normalizeDoc(raw: unknown, now = Date.now()): AppDoc {
+export function normalizeDoc(raw: unknown): AppDoc {
   const d = obj(raw);
   // 読む側が受け止めるので、画面には出ない
   if (d.schema !== 12) throw new Error('対応していない形式です。');
   const events: Record<string, EventDoc> = {};
   for (const [id, ev] of Object.entries(obj(d.events))) {
     try {
-      events[id] = shrinkDeleted(normalizeEvent(ev, id), now);
+      events[id] = normalizeEvent(ev, id);
     } catch {
       // 壊れたイベントは読み飛ばす
     }

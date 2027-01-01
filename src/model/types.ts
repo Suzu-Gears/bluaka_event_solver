@@ -32,8 +32,6 @@ export interface ShopEntry {
 export interface Item {
   id: Id;
   name: string;
-  /** 表の見出しに使う略称。空なら名前をそのまま使う */
-  short?: string;
   /** false なら編成ボーナスの対象外 (倒した敵の数など) */
   bonus: boolean;
   /**
@@ -90,7 +88,7 @@ export interface RunEntry {
   /** 周回した日時 (日別の記録にだけ使う。後から日付を動かせる) */
   at: number;
   stageId: Id;
-  /** 周回数。残り周回数の補正では負になることもある */
+  /** 周回数 */
   count: number;
   /** 1 周あたりの入手数 [itemId] (記録した時点の基礎ドロップ数 + ボーナス) */
   drops: Record<Id, number>;

@@ -29,7 +29,6 @@ import {
 import { daysBetween, eventDays, gameDay, gameDayStart } from '../model/time';
 import { solveEvent } from '../model/solve';
 import { normalizeDoc, normalizeEvent } from '../model/normalize';
-import { shortNames } from '../ui/format';
 import { parseStageTable } from '../model/stageTable';
 
 // ── ボーナス ─────────────────────────────────────────────────────────────
@@ -186,22 +185,6 @@ describe('parseStageTable', () => {
     ]);
   });
 });
-
-describe('shortNames', () => {
-  it('uses the item name as is', () => {
-    const items = ['イベントPt', 'チタンの欠片'].map((n) => makeItem(n));
-    expect(shortNames(items)).toEqual(['イベントPt', 'チタンの欠片']);
-  });
-
-  it('uses the short name set on the item', () => {
-    const items = [makeItem('チタンの欠片'), makeItem('イベントPt')];
-    items[0].short = 'チタン';
-    items[1].short = '  ';
-    expect(shortNames(items)).toEqual(['チタン', 'イベントPt']);
-  });
-});
-
-// ── 時刻・日付 ───────────────────────────────────────────────────────────
 
 describe('game day', () => {
   it('switches at 4 AM', () => {

@@ -46,9 +46,8 @@ export function importEvent(text: string): string {
   } catch {
     throw new Error(transferText.badData);
   }
-  const raw = (parsed as { kind?: unknown; event?: unknown })?.event ?? parsed;
-  // 以前の版の書き出しには、相手の所持数や目標なども入っている
-  const ev = sharedPart(normalizeEvent(raw, newId()));
+  const raw = (parsed as { event?: unknown })?.event;
+  const ev = normalizeEvent(raw, newId());
   ev.meta.createdAt = Date.now();
   delete ev.meta.deleted;
   ev.clock = fullClock(ev, tick());

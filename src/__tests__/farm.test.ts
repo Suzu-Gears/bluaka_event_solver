@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  blockingAdjusts,
-  countForRemaining,
   dailySummary,
-  estimatedHeld,
   planProgress,
   recordDays,
   solverInputKey,
@@ -13,8 +10,8 @@ import { makeEvent, makeItem, makeStage } from '../model/factory';
 import { planSteps, solveEvent, validateForSolve } from '../model/solve';
 import { EventDoc } from '../model/types';
 import { dayRows } from '../screens/dayRows';
-import { checkPlan, planCheckOf, planGainOf, retryFailed } from '../screens/usePlanCheck';
-import { deleteRun, moveRun, recordRun, updateRunCount } from '../store/actions';
+import { checkPlan, planCheckOf, planGainOf } from '../screens/usePlanCheck';
+import { moveRun, recordRun } from '../store/actions';
 import { activeEvent, commit, setLocal } from '../store/store';
 import { solveILP } from '../solver/ilpSolver';
 
@@ -48,107 +45,7 @@ function add(ev: EventDoc, id: string, stageId: string, count: number, time: num
   ev.runs[id] = { id, at: time, stageId, count, drops: { ...stage.base }, t: 1 };
 }
 
-const stageOf = (ev: EventDoc, id: string) => planProgress(ev)!.stages.find((p) => p.stage.id === id)!;
-
-describe('残り周回数の補正', () => {
-  it('計画より多く記録した後でも、入れた残りに合う', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 120, at(20));
-    expect(stageOf(ev, '9')).toMatchObject({ done: 120, remaining: 0, raw: -20 });
-    const count = countForRemaining(stageOf(ev, '9'), 10);
-    expect(count).toBe(-30);
-    add(ev, 'b', '9', count, at(20));
-    expect(stageOf(ev, '9')).toMatchObject({ done: 90, remaining: 10 });
-  });
-
-  it('画面の残りと同じ数なら、多く回った分の記録を減らさない', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 120, at(20));
-    expect(countForRemaining(stageOf(ev, '9'), 0)).toBe(0);
-  });
-
-  it('合計が負になる削除・変更のときだけ、先に消す補正を返す', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 50, at(20));
-    add(ev, 'b', '9', -20, at(21));
-    expect(blockingAdjusts(ev, 'a', 0).map((r) => r.id)).toEqual(['b']);
-    expect(blockingAdjusts(ev, 'a', 19)).toHaveLength(1);
-    expect(blockingAdjusts(ev, 'a', 20)).toEqual([]);
-    expect(blockingAdjusts(ev, 'b', 0)).toEqual([]);
-    // 補正の無いステージは、いつでも消せる
-    add(ev, 'c', '1', 5, at(21));
-    expect(blockingAdjusts(ev, 'c', 0)).toEqual([]);
-  });
-});
-
 describe('今日の消費と目安', () => {
-  const dayOf = (ev: EventDoc, day: number, now = 21) =>
-    dailySummary(ev, at(now)).days.find((x) => x.key === `2026-12-${day}`)!;
-
-  it('補正は、前の日までの記録から差し引く (今日の消費は負にならない)', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 30, at(20));
-    add(ev, 'b', '9', -8, at(21));
-    expect(dayOf(ev, 20)).toMatchObject({ ap: 440, runs: { 9: 22 }, remainingAP: 78 * 20 + 400 });
-    expect(dayOf(ev, 21)).toMatchObject({ ap: 0, runs: {}, remainingAP: 78 * 20 + 400 });
-    // 目安は、補正した後の残りから割る (1,960 AP を 8 日で)
-    expect(dailySummary(ev, at(21))).toMatchObject({ todayAP: 0, todayPace: 245 });
-    expect(estimatedHeld(ev, ev.items[0])).toBe(220);
-    // 元の記録と、その日の一覧はそのまま
-    expect(ev.runs.a.count).toBe(30);
-    expect(dayOf(ev, 20).entries.map((r) => r.count)).toEqual([30]);
-    expect(dayOf(ev, 21).entries.map((r) => r.count)).toEqual([-8]);
-  });
-
-  it('補正は同じステージの新しい記録から順に引き、補正の後に回った分は減らさない', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 30, at(19));
-    add(ev, 'b', '1', 6, at(20));
-    add(ev, 'c', '9', 5, at(20));
-    add(ev, 'd', '9', -8, at(21, 10));
-    add(ev, 'e', '9', 10, at(21, 12));
-    expect([19, 20, 21].map((d) => dayOf(ev, d).runs)).toEqual([{ 9: 27 }, { 1: 6 }, { 9: 10 }]);
-    // 日別の合計と残りは、進み具合と同じ数になる
-    const p = planProgress(ev)!;
-    const d = dailySummary(ev, at(21));
-    expect(d.days.reduce((s, x) => s + x.ap, 0)).toBe(p.doneAP);
-    expect(dayOf(ev, 21).remainingAP).toBe(p.remainingAP);
-  });
-
-  it('今日の記録の後で補正すると、今日の消費が減る', () => {
-    const ev = sample();
-    add(ev, 'a', '9', 10, at(21, 10));
-    add(ev, 'b', '9', -3, at(21, 12));
-    expect(dailySummary(ev, at(21)).todayAP).toBe(140);
-  });
-
-  it('前に記録の無い補正は後の記録から引き、引ききれない分は 0 で止める', () => {
-    const ev = sample();
-    add(ev, 'a', '9', -8, at(20));
-    expect(dayOf(ev, 20)).toMatchObject({ ap: 0, runs: {} });
-    add(ev, 'b', '9', 30, at(21));
-    expect(dayOf(ev, 20)).toMatchObject({ ap: 0, runs: {} });
-    expect(dayOf(ev, 21)).toMatchObject({ ap: 440, runs: { 9: 22 } });
-  });
-
-  it('記録の合計が負でも、日別の残りと目安が進み具合と同じ残りから出る', () => {
-    const check = (ev: EventDoc, startAP: number) => {
-      expect(dayOf(ev, 21).remainingAP).toBe(planProgress(ev)!.remainingAP);
-      expect(dailySummary(ev, at(21)).todayPace).toBe(Math.ceil(startAP / 8));
-    };
-    const ev = sample();
-    add(ev, 'a', '9', -8, at(20));
-    check(ev, 108 * 20 + 400);
-    // 今日 5 周回っても、まだ合計は -3
-    add(ev, 'b', '9', 5, at(21));
-    expect(planProgress(ev)!.remainingAP).toBe(103 * 20 + 400);
-    check(ev, 103 * 20 + 400);
-    // 負のまま計算し直しても合う
-    ev.plan!.done = { 9: -3 };
-    expect(planProgress(ev)!.remainingAP).toBe(2400);
-    check(ev, 2400);
-  });
-
   it('今日あと何周かを、残りのステージの平均 AP で出す', () => {
     const ev = sample();
     add(ev, 'a', '9', 5, at(19));
@@ -191,12 +88,11 @@ describe('日別の記録の並び', () => {
     expect(rows(ev, 26)).toEqual(['none 19 20', '21', '22', '23', 'none 24 25', '26', 'future 27 28']);
   });
 
-  it('開催前・終了後・補正だけの日', () => {
+  it('開催前・終了後', () => {
     const ev = sample();
     expect(rows(ev, 10)).toEqual(['future 19 20 21 22 23 24 25 26 27 28']);
     add(ev, 'a', '9', 3, at(27));
-    add(ev, 'b', '9', -3, at(28));
-    // 補正だけの日も、開いて直せるように 1 行で出す
+    add(ev, 'b', '9', 3, at(28));
     expect(rows(ev, 30)).toEqual(['none 19 20 21 22 23 24 25 26', '27', '28']);
     // 期間より後の記録も、日付の順に入る
     add(ev, 'c', '9', 3, at(30));
@@ -224,7 +120,7 @@ describe('計算できるか', () => {
     expect(planSteps(ev)[1].ok).toBe(false);
   });
 
-  it('計算の部品を読めなかったときは「変わる」とせず、戻ったら確かめ直す', async () => {
+  it('計算の部品を読めなかったときは「変わる」とせず、条件が変わったら確かめ直す', async () => {
     const ev = sample();
     const plan = (await solveEvent(ev, at(19))).plan!;
     ev.plan = plan;
@@ -234,7 +130,7 @@ describe('計算できるか', () => {
     vi.mocked(solveILP).mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'));
     await checkPlan(ev);
     expect(planCheckOf(ev)).toBe('unknown');
-    retryFailed();
+    ev.items[0].held = 2;
     expect(planCheckOf(ev)).toBe('checking');
     await checkPlan(ev);
     expect(planCheckOf(ev)).toBe('same');
@@ -300,9 +196,6 @@ describe('計画より多く回ったとき', () => {
     vi.mocked(solveILP).mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'));
     await checkPlan(ev);
     expect(planGainOf(ev)).toBeNull();
-    retryFailed();
-    await checkPlan(ev);
-    expect(planGainOf(ev)).toMatchObject({ to: 8 });
   });
 
   it('条件も変わったときは「条件が変わった」のほうだけを出し、前の結果を使わない', async () => {
@@ -372,17 +265,5 @@ describe('周回の記録', () => {
     expect(runs()[0].at).toBe(at(23));
     moveRun(id, '2026-12-19');
     expect(runs()[0].at).toBe(at(19));
-  });
-
-  it('合計が負になる変更と削除は止める', () => {
-    recordRun('9', 50, '');
-    recordRun('9', -20, '');
-    const [plus, minus] = runs().sort((a, b) => b.count - a.count);
-    expect(updateRunCount(plus.id, 19)).toBe(false);
-    expect(deleteRun(plus.id)).toBe(false);
-    expect(updateRunCount(plus.id, 25)).toBe(true);
-    expect(deleteRun(minus.id)).toBe(true);
-    expect(deleteRun(plus.id)).toBe(true);
-    expect(runs()).toEqual([]);
   });
 });

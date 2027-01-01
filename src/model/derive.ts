@@ -41,42 +41,6 @@ export function effectivePrefer(ev: EventDoc): Prefer | null {
   return last ? { kind: 'item', id: last.id } : null;
 }
 
-/** 残り周回数の補正 (残りを増やすために、記録を減らすもの) */
-export function isAdjust(r: RunEntry): boolean {
-  return r.count < 0;
-}
-
-/**
- * 補正を、同じステージの記録から差し引いた一覧 (日別の消費と目安の計算用。元の記録は変えない)。
- * 補正はその前までの数え過ぎを直すものなので、補正より前の記録を新しい順に減らす。
- * 記録の日付を補正より後へ動かしたときだけ、後の記録から引く。それでも余る分は 0 で止める
- * (残りを数えるときは、dailySummary が足し直す)。
- * runs は古い順に渡す
- */
-export function netRuns(runs: RunEntry[]): RunEntry[] {
-  const net: RunEntry[] = [];
-  /** 前の記録だけでは引ききれなかった数 [stageId] */
-  const debt = new Map<string, number>();
-  for (const r of runs) {
-    let owed = debt.get(r.stageId) ?? 0;
-    if (!isAdjust(r)) {
-      const cut = Math.min(owed, r.count);
-      debt.set(r.stageId, owed - cut);
-      net.push({ ...r, count: r.count - cut });
-      continue;
-    }
-    owed -= r.count;
-    for (let i = net.length - 1; i >= 0 && owed > 0; i--) {
-      if (net[i].stageId !== r.stageId) continue;
-      const cut = Math.min(owed, net[i].count);
-      net[i].count -= cut;
-      owed -= cut;
-    }
-    debt.set(r.stageId, owed);
-  }
-  return net.filter((r) => r.count > 0);
-}
-
 /** 計画の残り周回数 = 計画の周回数 - (今の記録 - 計算した時点の記録)。計画より多く回っていれば負 */
 function rawRemaining(plan: Plan, stageId: string, done: number): number {
   return (plan.runs[stageId] ?? 0) + (plan.done[stageId] ?? 0) - done;
@@ -135,27 +99,6 @@ export function planProgress(ev: EventDoc, runs: RunEntry[] = liveRuns(ev)): Pla
   };
 }
 
-/**
- * 残り周回数を value に合わせるために記録する数 (負なら、記録を減らす補正)。
- * 計画より多く回っていると画面の残りは 0 で止まっているので、切る前の残りから数える。
- * 画面の残りと同じ数なら何もしない (多く回った分の記録を黙って減らさない)
- */
-export function countForRemaining(p: StageProgress, value: number): number {
-  return value === p.remaining ? 0 : p.raw - value;
-}
-
-/**
- * 記録を count 周に変えると (0 なら消すと) ステージの合計が負になるとき、先に消してもらう補正の記録。
- * 変えてよければ空
- */
-export function blockingAdjusts(ev: EventDoc, id: string, count: number): RunEntry[] {
-  const run = ev.runs[id];
-  if (!run || count >= run.count) return [];
-  const same = liveRuns(ev).filter((r) => r.stageId === run.stageId);
-  const total = same.reduce((s, r) => s + r.count, 0) - run.count + count;
-  return total < 0 ? same.filter(isAdjust) : [];
-}
-
 /** 記録できる日 (新しい順): 今日と、開始日から今日までの開催日 */
 export function recordDays(ev: EventDoc, today: string): string[] {
   const past = eventDays(ev.meta.start, ev.meta.days).filter((d) => d < today);
@@ -175,11 +118,11 @@ export function inDayRange(key: string, range: { min: string; max: string }): bo
 
 export interface DayStat {
   key: string;
-  /** その日の周回数 [stageId] (補正の分は差し引いてある) */
+  /** その日の周回数 [stageId] */
   runs: Record<string, number>;
-  /** その日に入れた記録 (補正も含めて、元のまま) */
+  /** その日に入れた記録 */
   entries: RunEntry[];
-  /** その日に使った AP (補正の分は差し引いてある) */
+  /** その日に使った AP */
   ap: number;
   /**
    * 1 日あたりの目安 AP (日割り、切り上げ)。今日までは、その日の始まりの残りから。
@@ -211,7 +154,6 @@ export interface DailySummary {
 /**
  * 日別の記録と日割りの目安。シート版の「消費AP / 目安AP / 残りAP」と同じ考え方で、
  * 目安 AP はその日の始まりの残り AP を、その日を含めた残り日数で割って切り上げる。
- * 残りの補正は、周回として数えず、前の記録から差し引く (netRuns)。
  */
 export function dailySummary(
   ev: EventDoc,
@@ -233,20 +175,6 @@ export function dailySummary(
   const keys = [...new Set([...period, ...byDay.keys()])].sort();
   const inPeriod = new Set(period);
 
-  const net = netRuns(runs);
-  // 引ききれずに余った補正 [stageId]。合計が負のステージだけ負になる (別々の端末で補正と元の記録の削除が重なったとき)。
-  // 進み具合 (planProgress) と同じ残りになるよう、どの時点の残りにも足す
-  const owed = new Map<string, number>();
-  for (const r of runs) owed.set(r.stageId, (owed.get(r.stageId) ?? 0) + r.count);
-  for (const r of net) owed.set(r.stageId, (owed.get(r.stageId) ?? 0) - r.count);
-  const netByDay = new Map<string, RunEntry[]>();
-  for (const r of net) {
-    const key = gameDay(r.at);
-    const list = netByDay.get(key);
-    if (list) list.push(r);
-    else netByDay.set(key, [r]);
-  }
-
   /**
    * time より前の記録までを数えた残り AP。その時点までに回った数で、今の計画の残りを数え直す
    * (計画より前の日なら、計算した時点の記録より少ない分が残りに足される。
@@ -254,8 +182,8 @@ export function dailySummary(
    */
   const remainingAPBefore = (time: number): number | null => {
     if (!plan) return null;
-    const done = new Map(owed);
-    for (const r of net) {
+    const done = new Map<string, number>();
+    for (const r of runs) {
       if (r.at < time) done.set(r.stageId, (done.get(r.stageId) ?? 0) + r.count);
     }
     let rem = 0;
@@ -282,22 +210,22 @@ export function dailySummary(
     if (daysAfter <= 0) return null;
     const startRem = remainingAPBefore(gameDayStart(today)) ?? 0;
     const todayPace = Math.ceil(startRem / (period.length - todayIdx));
-    const todayAP = runsAP(netByDay.get(today));
+    const todayAP = runsAP(byDay.get(today));
     return Math.ceil(Math.max(0, startRem - Math.max(todayAP, todayPace)) / daysAfter);
   })();
 
   const days: DayStat[] = keys.map((key) => {
-    const counted = netByDay.get(key) ?? [];
+    const entries = byDay.get(key) ?? [];
     const perStage: Record<string, number> = {};
-    for (const r of counted) perStage[r.stageId] = (perStage[r.stageId] ?? 0) + r.count;
+    for (const r of entries) perStage[r.stageId] = (perStage[r.stageId] ?? 0) + r.count;
     const idx = period.indexOf(key);
     const daysLeft = idx >= 0 ? period.length - idx : 0;
     const startRem = remainingAPBefore(gameDayStart(key));
     return {
       key,
       runs: perStage,
-      entries: byDay.get(key) ?? [],
-      ap: runsAP(counted),
+      entries,
+      ap: runsAP(entries),
       pace:
         key > today
           ? daysLeft > 0

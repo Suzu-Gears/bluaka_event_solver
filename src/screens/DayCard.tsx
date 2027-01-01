@@ -1,4 +1,3 @@
-import { Fragment, useState } from 'react';
 import { EventDoc } from '../model/types';
 import { DailySummary, DayStat } from '../model/derive';
 import { formatDay, formatShortDate } from '../model/time';
@@ -19,10 +18,6 @@ interface Props {
 
 /** 日別の記録の表 (日付順)。記録のある日の行を押すと、その日の一覧を開く */
 export default function DayCard({ ev, daily, onOpen }: Props) {
-  // 開いた「記録なし」のまとまり (いちばん古い日で覚える。日が進んで新しい日が足されても開いたままにする)
-  const [opened, setOpened] = useState<readonly string[]>([]);
-  const toggle = (key: string) =>
-    setOpened((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]));
   return (
     <section className="section">
       <SectionHead
@@ -72,34 +67,17 @@ export default function DayCard({ ev, daily, onOpen }: Props) {
                 }
                 const [first] = row.days;
                 const last = row.days[row.days.length - 1];
-                const open = opened.includes(first.key);
                 return (
-                  <Fragment key={first.key}>
-                    <tr
-                      className="none clickable"
-                      onClick={(e) => {
-                        focusRowButton(e);
-                        toggle(first.key);
-                      }}
-                    >
-                      <td>
-                        <button className="day-open" aria-expanded={open}>
-                          {formatShortDate(first.key)}〜{formatShortDate(last.key)}
-                        </button>
-                      </td>
-                      <td className="runs" colSpan={3}>
-                        記録なし
-                      </td>
-                      <td>{last.remainingAP !== null ? fmt(last.remainingAP) : ''}</td>
-                      <td className="row-chevron">
-                        <Icon name={open ? 'up' : 'down'} size={16} strokeWidth={3} />
-                      </td>
-                    </tr>
-                    {open &&
-                      row.days.map((day) => (
-                        <Day key={day.key} ev={ev} day={day} today={daily.today} onOpen={onOpen} />
-                      ))}
-                  </Fragment>
+                  <tr className="none" key={first.key}>
+                    <td>
+                      {formatShortDate(first.key)}〜{formatShortDate(last.key)}
+                    </td>
+                    <td className="runs" colSpan={3}>
+                      記録なし
+                    </td>
+                    <td>{last.remainingAP !== null ? fmt(last.remainingAP) : ''}</td>
+                    <td />
+                  </tr>
                 );
               })}
             </tbody>

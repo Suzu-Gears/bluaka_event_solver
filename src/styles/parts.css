@@ -298,11 +298,6 @@
     gap: 6px;
   }
 
-  .section-side {
-    justify-self: end;
-    font-size: var(--fs-body);
-  }
-
   /* 見出しの横の「?」。見た目は 20px、押せる範囲は 44px */
   .help-btn {
     position: relative;

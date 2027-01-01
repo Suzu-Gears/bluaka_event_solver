@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeDoc, makeEvent, makeItem } from '../model/factory';
-import { effectiveTarget, estimatedHeld } from '../model/derive';
+import { effectiveTarget } from '../model/derive';
 import { MAX_DAYS, moveStart, periodEnd } from '../model/period';
 import { exchangeCount, isExchangeAll, makeShopEntry, shopTotal, toggleExchange } from '../model/shop';
 import {
@@ -8,10 +8,7 @@ import {
   applyPlan,
   createEvent,
   discardEmptyShopEntry,
-  recordRun,
-  restoreInitialHeld,
   setAllShop,
-  setCurrentHeld,
   updateMeta,
 } from '../store/actions';
 import { activeEvent, clearToast, getState, replaceDocFromSync } from '../store/store';
@@ -71,14 +68,6 @@ describe('ストアの操作', () => {
     clearToast();
   };
   beforeEach(() => setup());
-
-  it('所持数の入力を取りやめても、打っている間に入った周回の分は残る', () => {
-    const initial = item().held;
-    setCurrentHeld(item().id, 5);
-    recordRun('9', 10, '9を10周');
-    restoreInitialHeld(item().id, initial);
-    expect(estimatedHeld(activeEvent()!, item())).toBe(460);
-  });
 
   it('計算を待つ間に別のイベントへ切り替えても、計算したイベントに計画が入る', () => {
     const solved = activeEvent()!.id;

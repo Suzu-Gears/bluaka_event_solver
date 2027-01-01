@@ -264,9 +264,6 @@ function mergeRuns(
 /** 新しい方の記録。同時刻で中身が違っても、どちらの端末でも同じ方を選ぶ (選び方が違うと送り合いが止まらない) */
 function newerRun(a: RunEntry, b: RunEntry): RunEntry {
   if (a.t !== b.t) return b.t > a.t ? b : a;
-  // 以前の版は、消したアイテムの入手数を記録から落とすことがある。残っている方を採る
-  const extra = Object.keys(b.drops).length - Object.keys(a.drops).length;
-  if (extra !== 0) return extra > 0 ? b : a;
   return stableStringify(b) > stableStringify(a) ? b : a;
 }
 

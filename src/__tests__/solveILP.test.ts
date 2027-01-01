@@ -1,14 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { solveILP, requiredAmounts, StageData, ItemData } from '../solver/ilpSolver';
 
-/** 基礎ドロップ数にボーナス増加分を足す */
-function resolveDrops(stages: StageData[], bonusAdd: number[][]): StageData[] {
-  return stages.map((s, i) => ({
-    ...s,
-    drops: s.drops.map((d, j) => d + (bonusAdd[i]?.[j] ?? 0)),
-  }));
-}
-
 describe('requiredAmounts', () => {
   it('subtracts what is already held', () => {
     expect(
@@ -131,43 +123,5 @@ describe('solveILP', () => {
     expect(result.feasible).toBe(true);
     expect(result.maximized).toBe(false);
     expect(result.runs).toEqual([2]);
-  });
-
-  // 実際のワークフロー: ボーナス数が入った状態で周回する
-  it('solves with the bonus drop counts entered per stage', async () => {
-    const baseStages: StageData[] = [{ name: 'S1', ap: 20, drops: [4] }];
-    const items: ItemData[] = [{ name: 'A', initial: 0, target: 100 }];
-
-    // 25% 編成で反映した状態: ceil(4 * 1.25) - 4 = +1 → 5
-    const boosted = resolveDrops(baseStages, [[1]]);
-    expect(boosted[0].drops).toEqual([5]);
-
-    const before = await solveILP(baseStages, items);
-    const after = await solveILP(boosted, items);
-
-    expect(before.runs[0]).toBe(25); // 100 / 4
-    expect(after.runs[0]).toBe(20); // 100 / 5
-    expect(after.totalAP).toBeLessThan(before.totalAP);
-  });
-
-  // ボーナス数はステージごとに独立しているので、周回先の選択そのものが変わる
-  it('lets a stage with a bonus applied win over one without', async () => {
-    const baseStages: StageData[] = [
-      { name: 'S1', ap: 10, drops: [2] },
-      { name: 'S2', ap: 10, drops: [2] },
-    ];
-    const items: ItemData[] = [{ name: 'A', initial: 0, target: 100 }];
-
-    // S2 だけ +1 して 3 個にした状態
-    const stages = resolveDrops(baseStages, [[0], [1]]);
-
-    const plain = await solveILP(baseStages, items);
-    const result = await solveILP(stages, items);
-
-    // ボーナスの無い S1 だけなら 50 周 500AP、S2 に寄せれば 340AP で済む
-    expect(plain.totalAP).toBe(500);
-    expect(result.totalAP).toBe(340);
-    // 周回の大半はボーナスの乗った S2 に寄る
-    expect(result.runs[1]).toBeGreaterThanOrEqual(33);
   });
 });

@@ -23,8 +23,6 @@ export interface SolveProblem {
 export interface SolveOutcome {
   ok: boolean;
   error?: string;
-  /** 直す場所が分かっていれば、そのタブ */
-  tab?: FixTab;
   plan?: Plan;
   /** アイテムごとの 見込み所持数 / 計算後の所持数 / 目標 */
   items?: { id: string; held: number; final: number; target: number }[];
@@ -93,7 +91,7 @@ export function planSteps(ev: EventDoc): PlanStep[] {
  */
 export async function solveEvent(ev: EventDoc, now = Date.now()): Promise<SolveOutcome> {
   const problem = validateForSolve(ev);
-  if (problem) return { ok: false, error: problem.message, tab: problem.tab };
+  if (problem) return { ok: false, error: problem.message };
 
   const runs = liveRuns(ev);
   const held = ev.items.map((it) => estimatedHeld(ev, it, runs));

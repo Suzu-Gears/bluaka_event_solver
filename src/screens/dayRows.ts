@@ -5,7 +5,7 @@ export type DayRow =
   | { kind: 'day'; day: DayStat }
   /** これからの日。どの日も目安が同じなので 1 行にする (days は日付順) */
   | { kind: 'future'; days: DayStat[] }
-  /** 記録の無い日が続いたところ。1 行に畳み、押すと 1 日ずつ開く (days は日付順) */
+  /** 記録の無い日が続いたところ。1 行にまとめる (days は日付順) */
   | { kind: 'none'; days: DayStat[] };
 
 /**

@@ -2,11 +2,10 @@
  * 同期の実行役のテスト。fetch を模擬サーバーに差し替え、ストアから通信まで通して確かめる。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AppDoc, EventDoc } from '../model/types';
-import { duplicateEvent, isPristineDoc, makeDoc, makeEvent, makeItem } from '../model/factory';
-import { itemsHeldBeforeRuns, mergeDocs, sameDoc } from '../model/merge';
+import { AppDoc } from '../model/types';
+import { isPristineDoc, makeDoc, makeEvent, makeItem } from '../model/factory';
+import { itemsHeldBeforeRuns } from '../model/merge';
 import { normalizeDoc } from '../model/normalize';
-import { DAY_MS } from '../model/time';
 
 const KEY_A = 'aaaaaaaaaaaaaaaa';
 const KEY_B = 'bbbbbbbbbbbbbbbb';
@@ -349,81 +348,13 @@ describe('所持数を合わせる前の記録', () => {
   });
 });
 
-describe('normalizeDoc', () => {
-  it('計画の「計算した時点の周回数」が負でも残す', () => {
-    const ev = makeEvent();
-    ev.plan = { solvedAt: 1, runs: { '9': 131 }, done: { '9': -20, '12': 3, '99': 1 }, totalAP: 1, inputKey: '' };
-    expect(roundTrip(makeDoc([ev])).events[ev.id].plan!.done).toEqual({ '9': -20, '12': 3 });
-  });
-
-  it('入手数の欠けた古い記録と混ざっても、どちらの端末でも残っている方を採る', () => {
-    const ev = makeEvent();
-    const run = { id: 'r', at: 1, stageId: '9', count: 1, drops: { gone: 2 }, t: 5 };
-    const full = makeDoc([{ ...ev, runs: { r: run } }]);
-    const cut = makeDoc([{ ...ev, runs: { r: { ...run, drops: {} } } }]);
-    expect(sameDoc(mergeDocs(full, cut), full)).toBe(true);
-    expect(sameDoc(mergeDocs(cut, full), full)).toBe(true);
-  });
-});
-
-/** 中身を入れて、days 日前に削除したイベント */
-function deletedEvent(days: number): EventDoc {
-  const src = makeEvent('消した');
-  src.items = [makeItem('A', { shop: [{ id: 's', name: '景品', price: 1, stock: 1, all: true, count: 0 }] })];
-  const ev = duplicateEvent(src, '消した');
-  const id = ev.items[0].id;
-  ev.stages[8].base = { [id]: 5 };
-  ev.runs = { r: { id: 'r', at: 1, stageId: '9', count: 1, drops: { [id]: 5 }, t: 1 } };
-  ev.meta.prefer = { kind: 'item', id };
-  ev.gone = { old: 1 };
-  ev.meta.deleted = true;
-  ev.clock['meta.deleted'] = Date.now() - days * DAY_MS;
-  return ev;
-}
-
-describe('削除したイベント', () => {
-  it('30 日たったら削除の印だけに縮め、直近のものは残す', () => {
-    const old = deletedEvent(31);
-    const recent = deletedEvent(29);
-    const live = { ...deletedEvent(31), meta: makeEvent('使用中').meta };
-    const doc = roundTrip(makeDoc([old, recent, live]));
-    const shrunk = doc.events[old.id];
-    expect(shrunk.meta).toMatchObject({ name: '消した', deleted: true, prefer: null });
-    expect(shrunk).toMatchObject({ items: [], formations: [], plan: null, runs: {}, gone: {} });
-    expect(shrunk.stages.every((s) => Object.keys(s.base).length === 0)).toBe(true);
-    expect(Object.keys(shrunk.clock).every((k) => k.startsWith('meta.'))).toBe(true);
-    expect(doc.events[recent.id].items).toHaveLength(1);
-    expect(doc.events[live.id].items).toHaveLength(1);
-    expect(sameDoc(roundTrip(doc), doc)).toBe(true);
-  });
-
-  it('古いコピーから中身が戻っても、また縮む', () => {
-    const old = makeDoc([deletedEvent(31)]);
-    const shrunk = roundTrip(old);
-    expect(sameDoc(roundTrip(mergeDocs(old, shrunk)), shrunk)).toBe(true);
-    expect(sameDoc(roundTrip(mergeDocs(shrunk, old)), shrunk)).toBe(true);
-  });
-
-  it('縮んだ後も、同期のたびに保存し直さない', async () => {
-    const old = deletedEvent(31);
-    server.put(KEY_A, makeDoc([old, makeEvent('使用中')]));
-    const d = await device(makeDoc([old, makeEvent('手元')]));
-    await d.engine.joinWithKey(KEY_A);
-    const puts = server.puts();
-    await d.engine.syncNow();
-    await d.engine.syncNow();
-    expect(server.puts()).toBe(puts);
-    expect(server.doc(KEY_A).events[old.id].meta.deleted).toBe(true);
-    expect(server.rows.get(KEY_A)!.doc).not.toContain('景品');
-  });
-
-  it('ショートカットの API で記録したときも縮んで保存される', async () => {
+describe('ショートカットの API', () => {
+  it('周回を足して保存する', async () => {
     // functions/ は Workers の型で検査するので、型を持ち込まないよう glob で読む
     const [load] = Object.values(import.meta.glob('../../functions/api/shortcut.ts'));
     const { onRequest } = (await load()) as { onRequest: (context: unknown) => Promise<Response> };
-    const old = deletedEvent(31);
     const ev = makeEvent('使用中');
-    const row = { rev: 1, doc: JSON.stringify(makeDoc([old, ev])) };
+    const row = { rev: 1, doc: JSON.stringify(makeDoc([ev])) };
     const db = {
       batch: async () => [],
       prepare: (sql: string) => {
@@ -450,7 +381,6 @@ describe('削除したイベント', () => {
     const answer = (await (await onRequest({ request, env: { DB: db } })).json()) as { ok: boolean };
     expect(answer.ok).toBe(true);
     const saved = JSON.parse(row.doc) as AppDoc;
-    expect(saved.events[old.id]).toMatchObject({ items: [], runs: {}, meta: { deleted: true } });
     expect(Object.values(saved.events[ev.id].runs)[0].count).toBe(3);
   });
 });

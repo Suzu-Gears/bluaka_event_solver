@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { EventDoc } from '../model/types';
 import { effectivePrefer, itemName } from '../model/derive';
 import { stageAP } from '../model/stages';
-import type { FixTab, SolveOutcome } from '../model/solve';
+import type { SolveOutcome } from '../model/solve';
 import SectionHead from '../ui/SectionHead';
 import Sheet from '../ui/Sheet';
 import { fmt, itemStyle } from '../ui/format';
@@ -14,11 +14,7 @@ interface Props {
   ev: EventDoc;
   result: SolveOutcome | null;
   onClose: () => void;
-  onGo: (tab: FixTab) => void;
 }
-
-/** 足りないものを入れるタブへ移るボタンの文言 */
-export const FIX_LABEL: Record<FixTab, string> = { stages: 'ステージタブへ', target: '目標タブへ' };
 
 /** 数の幅 (数字 1 字を 1 とする。コンマは半分)。列のいちばん長い数に合わせて、全部の行で同じ幅にする */
 const widest = (texts: string[]) =>
@@ -26,30 +22,12 @@ const widest = (texts: string[]) =>
 
 const surplusText = (n: number) => `(${n >= 0 ? '+' : ''}${fmt(n)})`;
 
-export default function ResultSheet({ ev, result, onClose, onGo }: Props) {
+export default function ResultSheet({ ev, result, onClose }: Props) {
   if (!result) return null;
 
   if (!result.ok || !result.plan) {
-    const tab = result.tab;
     return (
-      <Sheet
-        open
-        title={resultText.failed}
-        onClose={onClose}
-        footer={
-          tab && (
-            <button
-              className="btn btn-do"
-              onClick={() => {
-                onClose();
-                onGo(tab);
-              }}
-            >
-              {FIX_LABEL[tab]}
-            </button>
-          )
-        }
-      >
+      <Sheet open title={resultText.failed} onClose={onClose}>
         <p>
           <Phrases text={result.error ?? ''} />
         </p>

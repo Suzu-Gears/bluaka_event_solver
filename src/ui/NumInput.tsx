@@ -15,8 +15,6 @@ interface NumInputProps {
   disabled?: boolean;
   onFocus?: () => void;
   onBlur?: () => void;
-  /** 0 も数字で見せる欄を空のまま離れたときの戻し方。無ければ、打つ前の値を onChange で入れ直す */
-  onRestore?: () => void;
   /** 表の中での移動の順番 (useNavOrder) */
   navOrder?: string;
 }
@@ -44,7 +42,6 @@ export default function NumInput({
   disabled,
   onFocus,
   onBlur,
-  onRestore,
   navOrder,
 }: NumInputProps) {
   const shown = blankZero && value === 0 ? '' : String(value);
@@ -118,10 +115,7 @@ export default function NumInput({
         focused.current = false;
         setEditing(false);
         const before = beforeEdit.current;
-        if (accepted.current === '' && !blankZero && before !== null) {
-          if (onRestore) onRestore();
-          else if (value !== before) onChange(before);
-        }
+        if (accepted.current === '' && !blankZero && before !== null && value !== before) onChange(before);
         setText(shown);
         onBlur?.();
       }}

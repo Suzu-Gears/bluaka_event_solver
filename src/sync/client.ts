@@ -10,9 +10,7 @@ const SETTINGS_KEY = 'bluaka-solver/sync';
 const KEY_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
 const KEY_LENGTH = 16;
 
-/** 同期 API の場所。開発時は VITE_SYNC_ENDPOINT で別のサーバーを指せる */
-export const SYNC_ENDPOINT: string =
-  (import.meta.env.VITE_SYNC_ENDPOINT as string | undefined)?.trim() || '/api/sync';
+const SYNC_ENDPOINT = '/api/sync';
 
 export interface SyncSettings {
   /** 同期コード (正規化済み、ハイフン無し) */
@@ -20,16 +18,9 @@ export interface SyncSettings {
   lastSyncAt: number;
 }
 
-/**
- * 入力された同期コードを正規化する。ハイフン・空白・大文字小文字の違いと、
- * o と 0、i/l と 1 の打ち間違いを許す。形式が違えば null。
- */
+/** 入力された同期コードを正規化する。ハイフン・空白・大文字小文字の違いを許す。形式が違えば null */
 export function normalizeKey(raw: string): string | null {
-  const key = raw
-    .toLowerCase()
-    .replace(/[\s-]/g, '')
-    .replace(/o/g, '0')
-    .replace(/[il]/g, '1');
+  const key = raw.toLowerCase().replace(/[\s-]/g, '');
   if (key.length !== KEY_LENGTH) return null;
   for (const ch of key) if (!KEY_ALPHABET.includes(ch)) return null;
   return key;
@@ -74,7 +65,6 @@ export class SyncError extends Error {
 
 function messageFor(status: number, code: string | undefined): string {
   if (status === 401) return syncErrorText.unauthorized;
-  if (status === 403) return syncErrorText.needInvite;
   if (status === 429) return syncErrorText.tooManyTries;
   if (status === 413) return syncErrorText.tooLarge;
   if (status === 500 && code?.includes('D1')) return syncErrorText.noDatabase;
@@ -119,8 +109,8 @@ async function request<T>(
 }
 
 /** 新しい同期コードを発行する */
-export async function requestNewKey(invite?: string): Promise<string> {
-  const { data } = await request<{ key?: string }>('POST', '/create', null, { invite });
+export async function requestNewKey(): Promise<string> {
+  const { data } = await request<{ key?: string }>('POST', '/create', null);
   const key = normalizeKey(data.key ?? '');
   if (!key) throw new SyncError(syncErrorText.notIssued, 0);
   return key;

@@ -254,8 +254,8 @@ export function startSyncEngine(): void {
 // ── 同期コードの操作 ───────────────────────────────────────────────────────────
 
 /** 同期コードを発行して同期を始める (この端末のデータを送る) */
-export async function startWithNewKey(invite?: string): Promise<string> {
-  const key = await requestNewKey(invite);
+export async function startWithNewKey(): Promise<string> {
+  const key = await requestNewKey();
   switchKey(key, 0);
   await syncNow();
   return key;

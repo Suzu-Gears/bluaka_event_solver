@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { EventDoc } from '../model/types';
-import { TodayGuide, countForRemaining, liveRuns, planProgress, recordDays } from '../model/derive';
+import { TodayGuide, liveRuns, planProgress, recordDays } from '../model/derive';
 import { addDays, formatDay, formatShortDate } from '../model/time';
 import { recordRun } from '../store/actions';
 import Sheet from '../ui/Sheet';
@@ -39,8 +39,8 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
  * 周回の記録。ゲームの掃討と同じ MIN − 数字 ＋ MAX で入れる (MAX は残り全部)。
  * キーボードを出さずに済むよう、テンキーも画面内に置く。
  * PC ではキーボードの数字・Backspace・Delete (クリア)・Enter (記録) も使える。
- * 「残り周回数」モードでは、ゲーム内で数えた残りを直接入れて補正できる。
- * 残りを増やす (= 記録を減らす) のは、そのステージで記録済みの周回数までにする。
+ * 「残り周回数」モードでは、ゲーム内で数えた残りを直接入れられる (減った分を記録する)。
+ * 残りを増やしたいときは、日別の記録で周回数を直す。
  * 計画に無いステージでは残りが無いので、回った数だけを記録する。
  */
 export default function RecordSheet({ ev, stageId, today, guide, onClose }: Props) {
@@ -76,16 +76,14 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
   const label = stage.id;
   const remaining = row?.remaining ?? 0;
   const value = text === '' ? null : Number(text);
-  const count = value === null ? 0 : mode === 'remaining' && row ? countForRemaining(row, value) : value;
-  // 記録済みより多く取り消すことはできない。残りに入れられるのは、記録を全部取り消したときの残りまで
-  const tooMany = count < 0 && recorded + count < 0;
-  const maxRemaining = row ? Math.max(row.remaining, row.raw + recorded) : 0;
+  const count = value === null ? 0 : mode === 'remaining' ? remaining - value : value;
+  const tooMany = count < 0;
   const before = row ? remaining : recorded;
   const after = !row ? recorded + count : mode === 'done' ? Math.max(0, row.raw - count) : (value ?? remaining);
   const days = recordDays(ev, today);
   const dayName = (d: string) =>
     `${d === today ? '今日 ' : d === addDays(today, -1) ? '昨日 ' : ''}${formatDay(d)}`;
-  // まだ何も入れていないときに見せる数 (補正は今の残りから動かす)
+  // まだ何も入れていないときに見せる数 (残りは今の数から動かす)
   const shown = value ?? (mode === 'done' ? 0 : remaining);
   const canSubmit = value !== null && count !== 0 && !tooMany;
 
@@ -119,11 +117,9 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
         : recordText.needRuns
       : value === null
         ? recordText.needRemaining
-        : count < 0 && !tooMany
-          ? `記録を${fmt(-count)}周減らす`
-          : count === 0
-            ? recordText.unchanged
-            : `残りを${fmt(value)}周にする`;
+        : count === 0
+          ? recordText.unchanged
+          : `残りを${fmt(value)}周にする`;
 
   keyRef.current = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -174,13 +170,13 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
         )
       }
     >
-      {row && <Segment label="入力の種類" options={MODES} value={mode} onChange={changeMode} />}
+      {(remaining > 0 || mode === 'remaining') && <Segment label="入力の種類" options={MODES} value={mode} onChange={changeMode} />}
       {ev.plan && !row && <p className="help"><Phrases text={recordText.offPlan} /></p>}
 
       <div className="record-line">
         <p className={`record-now${tooMany ? ' error' : ''}`} aria-live="polite">
           {tooMany ? (
-            <Phrases text={recordText.tooMany(fmt(maxRemaining), fmt(recorded))} />
+            <Phrases text={recordText.tooMany(fmt(remaining))} />
           ) : (
             <>
               {row ? '残り' : '記録済み'}
@@ -199,7 +195,7 @@ export default function RecordSheet({ ev, stageId, today, guide, onClose }: Prop
         value={shown}
         min={0}
         // 計画より多く回った分も ＋ で足せるようにし、残り全部は MAX だけで決める
-        max={row && mode === 'remaining' ? maxRemaining : 99999}
+        max={row && mode === 'remaining' ? remaining : 99999}
         maxTo={row && mode === 'done' ? remaining : undefined}
         ends={!!row}
         onChange={(n) => setText(String(n))}

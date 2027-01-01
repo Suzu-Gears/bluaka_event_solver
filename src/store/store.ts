@@ -37,19 +37,12 @@ export interface StoreState {
   local: LocalState;
   history: HistoryEntry[];
   toast: ToastState | null;
-  /**
-   * 端末に保存できていない理由。failed は書き込みの失敗、newer は新しい版のアプリのデータがあるので
-   * 上書きを控えている。操作しても消えないよう、トーストとは別に持つ
-   */
-  saveError: 'failed' | 'newer' | null;
-  /** 起動時に読めなかったデータがあったか (all は全部、some は一部のイベント) */
-  broken: 'all' | 'some' | null;
+  /** 端末に保存できていないか。操作しても消えないよう、トーストとは別に持つ */
+  saveFailed: boolean;
 }
 
 const DOC_KEY = 'bluaka-solver/doc';
 const LOCAL_KEY = 'bluaka-solver/local';
-/** 読めなかった保存データの控え。開くたびに増えないよう 1 件だけ */
-const BROKEN_KEY = 'bluaka-solver/doc.broken';
 const HISTORY_LIMIT = 50;
 const COALESCE_MS = 4000;
 
@@ -73,45 +66,24 @@ function safeSet(key: string, value: string): boolean {
   }
 }
 
-interface Stored {
-  /** 読めた文書。読めなければ null */
-  doc: AppDoc | null;
-  /** 新しい版のアプリの保存形式 */
-  newer: boolean;
-  /** 読めずに落ちる中身がある (控えに残す) */
-  lossy: boolean;
-}
-
-function parseStored(raw: string): Stored {
+/** 保存データを文書に直す。読めなければ null */
+function parseStored(raw: string): AppDoc | null {
   try {
-    const parsed = JSON.parse(raw) as { schema?: unknown; events?: object } | null;
-    if (typeof parsed?.schema === 'number' && parsed.schema > 12) {
-      return { doc: null, newer: true, lossy: false };
-    }
-    const doc = normalizeDoc(parsed);
-    const lossy = Object.keys(doc.events).length < Object.keys(parsed?.events ?? {}).length;
-    return { doc, newer: false, lossy };
+    return normalizeDoc(JSON.parse(raw));
   } catch {
-    return { doc: null, newer: false, lossy: true };
+    return null;
   }
 }
 
 /** 最後に読み書きした保存データと、それに当たる文書。文書が同じ間は書かない */
 let saved: { raw: string | null; doc: AppDoc | null } = { raw: null, doc: null };
 
-function loadDoc(): Pick<StoreState, 'doc' | 'saveError' | 'broken'> {
+function loadDoc(): AppDoc {
   const raw = safeGet(DOC_KEY);
   const stored = raw === null ? null : parseStored(raw);
-  const doc = stored?.doc ? withLiveEvent(stored.doc) : makeDoc();
-  const newer = stored?.newer ?? false;
-  const kept = raw === null || !stored?.lossy || safeSet(BROKEN_KEY, raw);
-  // 控えを取れていないデータと新しい形式のデータは「まだ読んでいない」扱いにして、書く前にもう一度確かめる
-  saved = { raw: newer || !kept ? null : raw, doc };
-  return {
-    doc,
-    saveError: newer ? 'newer' : kept ? null : 'failed',
-    broken: stored?.lossy ? (stored.doc ? 'some' : 'all') : null,
-  };
+  const doc = stored ? withLiveEvent(stored) : makeDoc();
+  saved = { raw, doc };
+  return doc;
 }
 
 function loadLocal(doc: AppDoc): LocalState {
@@ -139,13 +111,12 @@ function fixActive(doc: AppDoc, activeId: string | null): { activeEventId: strin
 // ── ストア本体 ─────────────────────────────────────────────────────────────
 
 let state: StoreState = (() => {
-  const loaded = loadDoc();
-  const { doc } = loaded;
+  const doc = loadDoc();
   const local = loadLocal(doc);
   // 記録が始まっているイベントなら周回タブから開く
   const active = local.activeEventId ? doc.events[local.activeEventId] : undefined;
   if (active?.plan) local.tab = 'farm';
-  return { ...loaded, local, history: [], toast: null };
+  return { doc, local, history: [], toast: null, saveFailed: false };
 })();
 
 const listeners = new Set<() => void>();
@@ -156,9 +127,9 @@ function emit() {
   for (const l of listeners) l();
 }
 
-function setSaveError(saveError: StoreState['saveError']) {
-  if (state.saveError === saveError) return;
-  state = { ...state, saveError };
+function setSaveFailed(saveFailed: boolean) {
+  if (state.saveFailed === saveFailed) return;
+  state = { ...state, saveFailed };
   emit();
 }
 
@@ -178,23 +149,21 @@ function saveDoc() {
   const raw = safeGet(DOC_KEY);
   if (raw !== null && raw !== saved.raw) {
     const stored = parseStored(raw);
-    if (stored.newer) return setSaveError('newer');
-    if (stored.lossy && !safeSet(BROKEN_KEY, raw)) return setSaveError('failed');
     let same = false;
-    if (stored.doc) {
+    if (stored) {
       const mine = normalizeDoc(state.doc);
-      const merged = joinDocs(mine, stored.doc);
+      const merged = joinDocs(mine, stored);
       if (!sameDoc(merged, mine)) adoptDoc(merged, 'tab');
-      same = sameDoc(merged, stored.doc);
+      same = sameDoc(merged, stored);
     }
     saved = { raw, doc: same ? state.doc : null };
   }
   if (state.doc !== saved.doc) {
     const text = JSON.stringify(state.doc);
-    if (!safeSet(DOC_KEY, text)) return setSaveError('failed');
+    if (!safeSet(DOC_KEY, text)) return setSaveFailed(true);
     saved = { raw: text, doc: state.doc };
   }
-  setSaveError(null);
+  setSaveFailed(false);
 }
 
 function persistNow() {
@@ -212,7 +181,7 @@ function schedulePersist() {
 if (typeof window !== 'undefined') {
   // 閉じる直前に書ききる。前に失敗していれば、ここでもう一度試す
   const flush = () => {
-    if (persistTimer || state.saveError) persistNow();
+    if (persistTimer || state.saveFailed) persistNow();
   };
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => {
@@ -458,15 +427,6 @@ export function dismissToast(id: number): void {
  */
 export function clearToast(): void {
   if (state.toast) setState({ ...state, toast: null }, false);
-}
-
-/** 読めなかった保存データの控え */
-export function brokenData(): string {
-  return safeGet(BROKEN_KEY) ?? '';
-}
-
-export function dismissBroken(): void {
-  setState({ ...state, broken: null }, false);
 }
 
 // ── 便利なセレクタ ─────────────────────────────────────────────────────────

@@ -10,7 +10,6 @@ import { liveRuns } from '../model/derive';
 import { AppDoc } from '../model/types';
 
 const DOC_KEY = 'bluaka-solver/doc';
-const BROKEN_KEY = 'bluaka-solver/doc.broken';
 
 let storage: Map<string, string>;
 /** DOC_KEY に書いた回数 */
@@ -158,65 +157,12 @@ describe('2 つのタブ', () => {
 });
 
 describe('読めない保存データ', () => {
-  it('壊れた JSON は 1 件だけ控えて知らせる', async () => {
+  it('空の状態で開き、次の操作で書き直す', async () => {
     seed('夏');
-    const raw = storage.get(DOC_KEY)!.slice(0, -20);
-    storage.set(DOC_KEY, raw);
-    const { store, actions, act } = await openTab();
-    expect(store.getState().broken).toBe('all');
-    expect(store.brokenData()).toBe(raw);
-    act(() => store.setTab('target'));
-    expect(storage.get(DOC_KEY)).toBe(raw);
+    storage.set(DOC_KEY, storage.get(DOC_KEY)!.slice(0, -20));
+    const { actions, act } = await openTab();
     act(() => actions.addItem('A'));
     expect(Object.values(savedDoc().events)[0].items).toHaveLength(1);
-    expect(store.brokenData()).toBe(raw);
-    expect([...storage.keys()].filter((k) => k.includes('broken'))).toEqual([BROKEN_KEY]);
-  });
-
-  it('一部のイベントだけ壊れていれば、残りを開いて元のデータを控える', async () => {
-    const doc = seed('夏', '冬');
-    const bad = Object.values(doc.events).find((e) => e.meta.name === '冬')!;
-    const raw = JSON.stringify({ ...doc, events: { ...doc.events, [bad.id]: { id: bad.id } } });
-    storage.set(DOC_KEY, raw);
-    const { store, event } = await openTab();
-    expect(event('夏').items).toHaveLength(1);
-    expect(store.getState().broken).toBe('some');
-    expect(storage.get(BROKEN_KEY)).toBe(raw);
-  });
-
-  it('控えを書けない間は、元のデータを上書きしない', async () => {
-    storage.set(DOC_KEY, '{壊れた');
-    failing.add(BROKEN_KEY);
-    const { store, actions, act } = await openTab();
-    act(() => actions.addItem('A'));
-    expect(storage.get(DOC_KEY)).toBe('{壊れた');
-    expect(store.getState().saveError).toBe('failed');
-    failing.clear();
-    act(() => store.setTab('target'));
-    expect(storage.get(BROKEN_KEY)).toBe('{壊れた');
-    expect(Object.values(savedDoc().events)[0].items).toHaveLength(1);
-    expect(store.getState().saveError).toBeNull();
-  });
-
-  it('新しい形式のデータには書かず、控えも作らない', async () => {
-    const raw = JSON.stringify({ ...seed('夏'), schema: 13 });
-    storage.set(DOC_KEY, raw);
-    const { store, actions, act, handlers } = await openTab();
-    expect(store.getState().saveError).toBe('newer');
-    act(() => actions.addItem('A'));
-    handlers.get('pagehide')!({});
-    expect(storage.get(DOC_KEY)).toBe(raw);
-    expect(storage.has(BROKEN_KEY)).toBe(false);
-  });
-
-  it('開いている間にほかのタブが新しい形式で書いたときも、上書きしない', async () => {
-    seed('夏');
-    const { store, actions, act } = await openTab();
-    const raw = JSON.stringify({ schema: 13, events: {} });
-    storage.set(DOC_KEY, raw);
-    act(() => actions.addItem('B'));
-    expect(storage.get(DOC_KEY)).toBe(raw);
-    expect(store.getState().saveError).toBe('newer');
   });
 });
 
@@ -227,11 +173,11 @@ describe('保存の失敗', () => {
     failing.add(DOC_KEY);
     act(() => actions.recordRun('9', 7, '9を7周 記録'));
     act(() => store.clearToast());
-    expect(store.getState().saveError).toBe('failed');
+    expect(store.getState().saveFailed).toBe(true);
     expect(savedRuns()).toBe(0);
     failing.clear();
     act(() => store.setTab('target'));
-    expect(store.getState().saveError).toBeNull();
+    expect(store.getState().saveFailed).toBe(false);
     expect(savedRuns()).toBe(1);
   });
 });
@@ -355,32 +301,16 @@ describe('構成の書き出し', () => {
     src.meta.prefer = { kind: 'item', id: item.id };
     storage.set(DOC_KEY, JSON.stringify(doc));
     const { store, io, act, event } = await openTab();
-    const old = JSON.stringify({ kind: 'bluaka-event-solver/event', event: event('夏') });
     const text = io.exportEvent(event('夏'));
     expect(text).not.toContain('自分の編成');
-    for (const data of [text, old]) {
-      act(() => void io.importEvent(data));
-      const got = store.activeEvent()!;
-      expect(got.items[0]).toMatchObject({ target: 0, shop: [{ name: '石', price: 10, stock: 5, all: false, count: 0 }] });
-      expect(got.formations.map((f) => [f.name, f.bonus])).toEqual(
-        got.items.filter((it) => it.bonus).map((it) => [`${it.name}編成`, {}]),
-      );
-      expect(got.meta.prefer).toBeNull();
-    }
+    act(() => void io.importEvent(text));
+    const got = store.activeEvent()!;
+    expect(got.items[0]).toMatchObject({ target: 0, shop: [{ name: '石', price: 10, stock: 5, all: false, count: 0 }] });
+    expect(got.formations.map((f) => [f.name, f.bonus])).toEqual(
+      got.items.filter((it) => it.bonus).map((it) => [`${it.name}編成`, {}]),
+    );
+    expect(got.meta.prefer).toBeNull();
     // 元のイベントは変わらない
     expect(event('夏').items[0].target).toBe(500);
-  });
-
-  it('以前の版で書き出したデータも、所持数と増加分を空にして読み込む', async () => {
-    seed('夏');
-    const { store, actions, io, act, event } = await openTab();
-    act(() => actions.setBonus('9', event('夏').items[0].id, 5));
-    // 以前の版は、イベントをそのまま書き出していた
-    const old = JSON.stringify({ kind: 'bluaka-event-solver/event', event: event('夏') });
-    act(() => void io.importEvent(old));
-    const got = store.activeEvent()!;
-    expect(got.id).not.toBe(event('夏').id);
-    expect(got.items[0]).toMatchObject({ name: 'A', held: 0 });
-    expect(got.stages[8]).toMatchObject({ base: { [got.items[0].id]: 10 }, bonus: {} });
   });
 });

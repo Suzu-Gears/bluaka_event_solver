@@ -9,7 +9,7 @@ import ItemDot from '../../ui/ItemDot';
 import ScrollTable from '../../ui/ScrollTable';
 import SectionHead from '../../ui/SectionHead';
 import { focusRowButton } from '../../ui/focus';
-import { itemStyle, shortNames } from '../../ui/format';
+import { itemStyle } from '../../ui/format';
 import { FormationName, HeadName } from './breaks';
 import { formationLabel, hasBonusValue } from './formations';
 import { formationText } from '../../text';
@@ -24,7 +24,6 @@ interface Props {
 /** ボーナス編成の一覧。値は見せるだけで、行を押すと編成のウィンドウで入れる */
 export default function FormationsCard({ ev, onAddItem }: Props) {
   const [sheet, setSheet] = useState<string | null>(null);
-  const names = shortNames(ev.items);
   const bonusItems = ev.items.map((item, j) => ({ item, j })).filter(({ item }) => item.bonus);
   const addItem = onAddItem && (
     <button className="btn btn-act" onClick={onAddItem} aria-label="アイテムを追加">
@@ -57,7 +56,7 @@ export default function FormationsCard({ ev, onAddItem }: Props) {
                       <th key={item.id} className="item-col" title={itemName(item, j)}>
                         <span className="th-item" style={itemStyle(ev.items, j)}>
                           <ItemDot item={ev.items[j]} />
-                          <HeadName name={names[j]} />
+                          <HeadName name={itemName(item, j)} />
                         </span>
                       </th>
                     ))}

@@ -329,10 +329,6 @@
     color: var(--muted);
   }
 
-  .day-table tr.none > .row-chevron {
-    color: var(--icon);
-  }
-
   .day-table tr.is-today > td {
     background: var(--accent-soft);
   }
@@ -628,12 +624,5 @@
     .run-edit {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-
-  .run-minus {
-    align-self: center;
-    text-align: center;
-    font-size: var(--fs-body);
-    white-space: nowrap;
   }
 }

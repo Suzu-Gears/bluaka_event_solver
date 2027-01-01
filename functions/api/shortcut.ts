@@ -24,7 +24,6 @@ const fail = (text: string) => json({ ok: false, error: text, text });
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const method = context.request.method.toUpperCase();
-  // 同期コードの確認より前に弾く (違うメソッドを同期コードの失敗として数えない)
   if (method !== 'GET' && method !== 'POST') return error(405, 'method not allowed');
   try {
     return await handle(context.request, context.env, method);
@@ -41,10 +40,8 @@ async function handle(request: Request, env: Env, method: string): Promise<Respo
 
   const auth = await authorize(request, db);
   if (auth instanceof Response) {
-    // 同期コードが通らないのは、打ち間違い・別の端末での再発行・同期をやめた、のどれもありうる
-    return fail(
-      auth.status === 429 ? shortcutText.blocked : shortcutText.badKey,
-    );
+    // 同期コードが通らないのは、打ち間違い・別の端末での再発行のどちらもありうる
+    return fail(shortcutText.badKey);
   }
   const hash = auth.hash;
   const load = async () => {

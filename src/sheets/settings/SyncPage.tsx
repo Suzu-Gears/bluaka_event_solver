@@ -3,7 +3,7 @@ import { formatDateTime } from '../../model/time';
 import { showToast } from '../../store/store';
 import { SyncError } from '../../sync/client';
 import { SyncPhase, SyncStatus, rotateSyncKey, startWithNewKey, stopSync, syncNow } from '../../sync/engine';
-import ConfirmButton from '../../ui/ConfirmButton';
+import ConfirmSheet from '../../ui/ConfirmSheet';
 import HelpButton from '../../ui/HelpButton';
 import { IconName } from '../../ui/Icon';
 import TextInput from '../../ui/TextInput';
@@ -32,15 +32,18 @@ interface Props {
   onShowKey: (shown: boolean) => void;
 }
 
-/** 端末間の同期: 始める前は同期コードの発行と入力、始めた後は状態と同期コード、めったに使わない操作 */
+/** 同期: 始める前は同期コードの発行と入力、始めた後は状態と同期コード、めったに使わない操作 */
 export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Props) {
+  /** 確かめるウィンドウを出している操作 */
+  const [asking, setAsking] = useState<'rotate' | 'stop' | null>(null);
   if (status.key === '') {
     return (
       <div className="list">
         <StartRow busy={busy} run={run} onStart={() => onShowKey(true)} />
         <SettingRow
-          title={<>ほかの端末の<wbr />同期コードを使う</>}
-          help={<HelpButton title="ほかの端末の同期コードを使う" text={syncText.joinHelp} />}
+          title="同期コードを入力"
+          sub={syncText.join}
+          help={<HelpButton title="同期コードを入力" text={syncText.joinHelp} />}
           stacked
         >
           <JoinForm busy={busy} run={run} />
@@ -57,9 +60,10 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
       // 新しい同期コードを控えてもらう
       onShowKey(true);
       showToast(syncText.rotated);
-    });
+    }).then(() => setAsking(null));
   const stop = () => {
     stopSync();
+    setAsking(null);
     requestAnimationFrame(keepFocus);
     showToast(syncText.stopped);
   };
@@ -77,7 +81,7 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
       </SettingRow>
       {revoked && (
         <SettingRow
-          title="新しい同期コードを入力する"
+          title="同期コードを入力"
           sub={syncText.revokedInput}
           stacked
         >
@@ -98,9 +102,9 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
         sub={syncText.rotate}
         help={<HelpButton title="同期コードの再発行" text={syncText.rotateHelp} />}
       >
-        <ConfirmButton className="btn btn-act" disabled={busy} confirm="もう一度" onConfirm={rotate}>
+        <button className="btn btn-act" disabled={busy} onClick={() => setAsking('rotate')}>
           再発行
-        </ConfirmButton>
+        </button>
       </SettingRow>
       <SettingRow
         title="同期をやめる"
@@ -108,16 +112,35 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
         sub={syncText.stop}
         help={<HelpButton title="同期をやめる" text={syncText.stopHelp} />}
       >
-        <ConfirmButton
+        <button
           className="btn btn-act btn-danger"
           // 再発行の返事を待つ間にやめると、新しい同期コードを受け取れない
           disabled={busy}
-          confirm="もう一度"
-          onConfirm={stop}
+          onClick={() => setAsking('stop')}
         >
           やめる
-        </ConfirmButton>
+        </button>
       </SettingRow>
+      {asking === 'rotate' && (
+        <ConfirmSheet
+          title="同期コードを再発行"
+          text={syncText.rotateConfirm}
+          action="再発行"
+          disabled={busy}
+          onConfirm={rotate}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {asking === 'stop' && (
+        <ConfirmSheet
+          title="同期をやめる"
+          text={syncText.stopConfirm}
+          action="同期をやめる"
+          disabled={busy}
+          onConfirm={stop}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </div>
   );
 }
@@ -125,14 +148,14 @@ export default function SyncPage({ status, busy, run, keyShown, onShowKey }: Pro
 /** 状態の下に添える文。失敗したときは理由、そうでなければ最後に同期した日時 */
 function statusNote({ phase, error, lastSyncAt }: SyncStatus): string | undefined {
   if (phase === 'offline') return syncText.offline;
-  // 使えなくなったときの説明は、下の「新しい同期コードを入力する」に書く
+  // 使えなくなったときの説明は、下の「同期コードを入力」に書く
   if (phase === 'unauthorized') return undefined;
   if (error && phase !== 'idle') return error;
   return lastSyncAt > 0 ? formatDateTime(lastSyncAt) : undefined;
 }
 
 function SyncHelp() {
-  return <HelpButton title="端末間の同期" text={syncText.help} />;
+  return <HelpButton title="同期" text={syncText.help} />;
 }
 
 /** 同期コードを発行して同期を始める。サーバーが招待制なら、断られたときに招待コードの欄を出す */
@@ -149,7 +172,7 @@ function StartRow({ busy, run, onStart }: { busy: boolean; run: RunTask; onStart
     );
   return (
     <SettingRow
-      title="同期を始める"
+      title="同期コードを発行"
       sub={syncText.start}
       help={<SyncHelp />}
       stacked
@@ -161,7 +184,7 @@ function StartRow({ busy, run, onStart }: { busy: boolean; run: RunTask; onStart
         </label>
       )}
       <button className="btn btn-do btn-block" disabled={busy} onClick={start}>
-        同期コードを発行する
+        発行
       </button>
     </SettingRow>
   );

@@ -13,7 +13,8 @@ import { STAGE_CARD_ID } from './screens/stages/StageCard';
 import TargetScreen from './screens/TargetScreen';
 import FarmScreen from './screens/FarmScreen';
 import EventSheet, { EventPage } from './sheets/EventSheet';
-import SettingsSheet, { SettingsPage } from './sheets/SettingsSheet';
+import Settings from './sheets/Settings';
+import { openSettings } from './sheets/settings/settingsNav';
 import { syncText } from './text';
 
 const TABS: { id: TabId; label: string; icon: IconName }[] = [
@@ -68,7 +69,8 @@ export default function App() {
   // 計画を立てた後に条件が変わり、計算し直すと結果が変わるときだけ「周回」タブに印を出す
   const planStale = usePlanCheck(ev) === 'changed';
   const [eventPage, setEventPage] = useState<EventPage | null>(null);
-  const [settings, setSettings] = useState<SettingsPage | null>(null);
+  /** 設定の、開いている項目のウィンドウ */
+  const [settingsItem, setSettingsItem] = useState<string | null>(null);
 
   useEffect(() => {
     appUpdater.start();
@@ -82,6 +84,8 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* main より先に置く (開いている間、フォーカスの戻り先の main を設定の画面にするため) */}
+      <Settings ev={ev} item={settingsItem} onItem={setSettingsItem} />
       <header className="topbar">
         <h1>
           <button className="event-switch" onClick={() => setEventPage('list')}>
@@ -103,7 +107,7 @@ export default function App() {
           <button
             className="icon-btn sync-btn"
             data-phase={sync.phase}
-            onClick={() => setSettings('sync')}
+            onClick={() => setSettingsItem('sync')}
             aria-label={`同期: ${syncText.phase[sync.phase]} (同期の設定を開く)`}
             title={syncText.phase[sync.phase]}
           >
@@ -112,7 +116,7 @@ export default function App() {
         )}
         <button
           className="icon-btn badge-host"
-          onClick={() => setSettings('index')}
+          onClick={openSettings}
           aria-label={updateAvailable ? `設定 (${appUpdater.messages.badgeLabel})` : '設定'}
         >
           <Icon name="gear" size={24} />
@@ -120,7 +124,7 @@ export default function App() {
         </button>
       </header>
 
-      <SaveNotice synced={sync.phase === 'idle' || sync.phase === 'syncing'} onOpenUpdate={() => setSettings('update')} />
+      <SaveNotice synced={sync.phase === 'idle' || sync.phase === 'syncing'} onOpenUpdate={() => setSettingsItem('version')} />
 
       {/* tabIndex は、フォーカスの戻り先が無くなったときに受けるため (ui/focus.ts) */}
       <main tabIndex={-1}>
@@ -157,7 +161,6 @@ export default function App() {
 
       <Toast />
       <EventSheet ev={ev} page={eventPage} onPage={setEventPage} />
-      <SettingsSheet ev={ev} page={settings} onClose={() => setSettings(null)} />
     </div>
   );
 }

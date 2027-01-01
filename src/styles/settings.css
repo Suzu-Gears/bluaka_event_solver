@@ -1,6 +1,95 @@
 /* 設定・計算の結果・貼り付けのウィンドウ */
 @layer screens {
   /* ── 設定 ── */
+  /* ── 設定の画面 ── 元の画面の上に重ね、下は見えなくする (高さと位置を保つので、戻ると元の所が出る) */
+  html:has(.settings-screen) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 1000px) {
+    html:has(.settings-screen) {
+      scrollbar-gutter: stable;
+    }
+  }
+
+  .app:has(> .settings-screen)
+    > :is(.topbar:not(.settings-bar), main:not(.settings-screen), .save-notice, .tabbar) {
+    visibility: hidden;
+  }
+
+  .settings-screen {
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--topbar-h) + var(--safe-top) + var(--ribbon-h, 0px) + 16px) max(var(--gutter), var(--safe-right))
+      calc(var(--safe-bottom) + 16px) max(var(--gutter), var(--safe-left));
+  }
+
+  /* 新しいバージョンの知らせ。1 行に入らないときは、ボタンを下の行へ回す */
+  .update-card {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-bottom: 16px;
+    padding-right: 16px;
+  }
+
+  .update-card > .btn {
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* 「更新を確認」の結果。行の中は狭いので、下に全幅で出す */
+  .update-note {
+    padding-inline: 4px;
+  }
+
+  .settings-screen > :is(.list, .update-card) {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .settings-bar {
+    gap: 12px;
+    padding-left: calc(var(--safe-left) + 12px);
+  }
+
+  .settings-bar h1 {
+    color: var(--ink);
+    font-size: var(--fs-lg);
+    outline: none;
+  }
+
+  /* 上のバーの下へ 6px はみ出す (クイズの戻るボタンと同じ形) */
+  .back-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    translate: 0 6px;
+    border-radius: 50%;
+    background: var(--icon);
+    box-shadow: var(--sh-btn);
+    color: #fff;
+    transition: transform var(--t-press);
+  }
+
+  .back-btn:active {
+    transform: scale(0.95);
+  }
+
+  /* ── 実行してよいかを確かめるウィンドウ ── */
+  .confirm-text {
+    display: grid;
+    gap: 10px;
+    padding-block: 8px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    text-align: center;
+  }
+
   .list-row :is(span.title, span.sub) {
     display: block;
   }

@@ -5,7 +5,7 @@ import Phrases from './Phrases';
 interface Props {
   /** 同期が動いているか */
   synced: boolean;
-  /** 設定の「アプリの更新」を開く */
+  /** 設定の「バージョン」を開く */
   onOpenUpdate: () => void;
 }
 

@@ -23,31 +23,3 @@ export const appUpdater = createAppUpdater({
   base: import.meta.env.BASE_URL,
   dev: import.meta.env.DEV,
 });
-
-/** サーバーに届くか。version.json は SW を通らないので、キャッシュからは返らない */
-async function isReachable(): Promise<boolean> {
-  // AbortSignal.timeout は iOS 15 に無い
-  const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), 8000);
-  try {
-    const url = `${import.meta.env.BASE_URL}version.json?t=${Date.now()}`;
-    const response = await fetch(url, { cache: 'no-store', signal: abort.signal });
-    // ログインを求める Wi-Fi は、代わりに HTML を返す
-    await response.json();
-    return response.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-/**
- * キャッシュを消して、アプリを取り直す。通信できないときに消すと次から開けなくなるので、
- * 何もせずに false を返す
- */
-export async function clearCaches(): Promise<boolean> {
-  if (!(await isReachable())) return false;
-  await appUpdater.clearCaches();
-  return true;
-}
